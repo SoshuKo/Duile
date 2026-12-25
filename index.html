@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>デューレイ 八つの構え</title>
+<meta name="claude:search" content="スマホとPCで遊べる3D格闘ゲームの試作版。剛直・柔和・狂暴・無心・中庸・廻焔の八つの構えと、賽を振り蹴りを使うガナリ、自動反撃と投げナイフのコト、高速の連撃と残像のサテラ、銃とナイフの二刀流のミオ、赤い粉塵を撒いて爆発させるセリアから自分と相手を選んで一対一で戦い、十八本のナイフから使うものを選べ、弱・強・守りと構えごとの技を画面のスティックとボタンで操る。背中ごしのTPS視点で、相手の横や背後に回り込める。黄土色と青緑の平塗りの画面で、相手はコンピューターが動かす。コンピューター同士の対戦を、横からの視点で観戦することもできる。剣術・対戦アクション。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Tokumin:wght@800&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#252924;--paper:#f0e9da;--och:#dcb877;--teal:#93b7b0;--red:#b8452d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:linear-gradient(90deg,var(--och) 50%,var(--teal) 50%);color:var(--ink);font:700 16px/1.5 'Zen Kaku Gothic New',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+h1,.big{font-family:'Kaisei Tokumin','Hiragino Mincho ProN',serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[data-only]{display:none}
+body[data-view=title] [data-only~=title],body[data-view=fight] [data-only~=fight],body[data-view=pause] [data-only~=pause],body[data-view=result] [data-only~=result],body[data-view=knife] [data-only~=knife]{display:block}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#menu,.pan,#kpan{opacity:.999}
+</style><link rel="icon" href="data:,"></head><body data-view="title">
+<canvas id="cv" aria-label="対戦画面"></canvas>
+<style>
+#hud{position:absolute;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);gap:6px;align-items:start}
+.sd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;align-items:center}
+.sd.r{grid-template-columns:minmax(0,1fr) 40px;text-align:right}
+.face{width:40px;height:40px;display:block;object-fit:cover}
+.nm{font-weight:900;font-size:16px;line-height:1;display:flex;gap:6px;align-items:center;justify-content:space-between;white-space:nowrap}.r .nm{flex-direction:row-reverse}
+.bar{height:14px;border:2px solid var(--ink);margin-top:5px;overflow:hidden}.bar b{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .12s}
+.r .bar b{transform-origin:right}
+.bl{height:5px;margin-top:3px;background:#25292433;overflow:hidden}.bl b{display:block;height:100%;background:var(--paper);transform-origin:left;transform:scaleX(0)}.r .bl b{transform-origin:right}.bl.hot b{background:var(--red)}
+.pip{display:flex;gap:4px}.pip i{width:9px;height:9px;border:2px solid var(--ink);border-radius:50%}.pip i.w{background:var(--ink)}
+#time{font-size:32px;text-align:center;line-height:1;padding-top:2px;white-space:nowrap}
+#pz{pointer-events:auto;display:block;margin:2px auto 0;width:44px;height:36px}#pz svg{width:16px;height:16px}
+.say{position:absolute;top:118px;font-size:26px;opacity:0;white-space:nowrap}#say0{left:16px;transform-origin:0 50%}#say1{right:16px;transform-origin:100% 50%}
+.say.on{animation:say 1.1s forwards}@keyframes say{0%{opacity:1;transform:scale(1.5)}10%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+#cd{position:absolute;left:0;right:0;top:84px;text-align:center;font-size:46px;pointer-events:none}#cd[hidden]{display:none}#cd.hot{font-size:66px}
+#kn{position:absolute;left:0;top:0;width:68px;text-align:center;font-size:13px;font-weight:900;line-height:1;pointer-events:none}#kn[hidden]{display:none}#kn b{display:block;background:var(--ink);color:var(--paper);padding:4px 0;margin-bottom:3px}#kn svg{width:18px;height:18px}
+#banner{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(56px,17vw,120px);opacity:0;pointer-events:none}
+#banner.on{opacity:1;animation:bn .16s}@keyframes bn{0%{transform:scale(1.35);opacity:0}}
+</style>
+<div id="hud" data-only="fight pause"><div class="row">
+<div class="sd"><div id="fc0"></div><div><div class="nm"><span id="nm0"></span><span class="pip" id="pip0"></span></div><div class="bar"><b id="hp0"></b></div><div class="bl"><b id="bal0"></b></div><div id="ex0"></div></div></div>
+<div><div id="time" class="big">60</div><button id="pz" aria-label="一時停止"><svg viewBox="0 0 16 16"><path d="M3 2h3v12H3zM10 2h3v12h-3z" fill="currentColor"/></svg></button></div>
+<div class="sd r"><div><div class="nm"><span id="nm1"></span><span class="pip" id="pip1"></span></div><div class="bar"><b id="hp1"></b></div><div class="bl"><b id="bal1"></b></div><div id="ex1"></div></div><div id="fc1"></div></div>
+</div><div class="say big" id="say0"></div><div class="say big" id="say1"></div></div>
+<div id="cd" class="big" hidden></div>
+<div id="kn" hidden aria-hidden="true"><b>ナイフ</b><svg viewBox="0 0 16 16"><path d="M3 2l11 6-11 6z" fill="currentColor"/></svg></div>
+<div id="banner" class="big" aria-live="polite"></div>
+<style>
+#ctl{position:absolute;inset:auto 0 0;height:min(38%,300px);padding:0 max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));touch-action:none;pointer-events:none}
+#ctl button,#pad{pointer-events:auto;touch-action:none}
+#pad{position:absolute;left:0;bottom:0;width:min(46vw,300px);height:100%}
+#base{position:absolute;left:max(22px,calc(env(safe-area-inset-left) + 14px));bottom:max(40px,calc(env(safe-area-inset-bottom) + 24px));width:124px;height:124px;border:2.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;opacity:.8}
+#nub{width:58px;height:58px;border-radius:50%;background:var(--ink)}#pad.on #base{opacity:1}
+#act{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:192px;height:196px;pointer-events:none}
+#act button{position:absolute;width:60px;height:60px;border:2.5px solid var(--ink);border-radius:50%;font-family:'Kaisei Tokumin',serif;font-weight:800;font-size:25px;line-height:1}#act .on{background:var(--ink);color:var(--paper)}
+#act #bL{right:0;bottom:0;width:92px;height:92px;font-size:36px}#bG{right:125px;bottom:0}#bD{right:114px;bottom:64px}#bH{right:70px;bottom:113px}#bS{right:4px;bottom:125px}
+#act #bS{background:var(--ink);color:var(--paper)}#act #bS.on{background:var(--red)}
+@media(orientation:landscape){#ctl{height:60%}.say{top:92px}#banner{top:18%}}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){#keys{display:block!important}}
+#keys{display:none;position:absolute;left:300px;right:210px;bottom:12px;text-align:center;font-size:14px}
+</style>
+<style>
+#wbar{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;white-space:nowrap}
+#wbar button{pointer-events:auto;vertical-align:top;height:52px;min-width:96px;padding:0 14px;margin:0 3px;background:var(--ink);color:var(--paper);font-weight:900;font-size:15px;line-height:1.2}#wbar small{display:block;font-size:12px;font-weight:700;opacity:.8}#wbar #wq{min-width:72px}
+body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
+#menu .sub{margin-top:9px;align-items:center}#menu .sub .cr{margin:0;padding:0;text-align:left;line-height:1.45}#menu .go.sub>button{background:none;border:2px solid var(--paper);height:44px;font-size:17px}
+#next[hidden]{display:none}body[data-watch] #again{background:none;border:2px solid var(--paper);font-size:16px}
+@media(orientation:landscape) and (max-height:560px){#menu .sub{position:static;display:block;padding:0 0 12px}#menu .go.sub>button{position:fixed;left:max(calc(25% - 70px),env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:140px;height:46px;background:var(--ink);border:0;color:var(--paper)}}
+@media(max-height:620px){#menu .sub{margin-top:6px}#menu .go.sub>button{height:44px}}
+</style>
+<div id="wbar" data-only="fight"><button id="wv"><small>視点</small><span></span></button><button id="ws"><small>速さ</small><span></span></button><button id="wq">終わる</button></div>
+<div id="ctl" data-only="fight"><div id="pad" aria-label="移動スティック"><div id="base"><div id="nub"></div></div></div>
+<div id="act"><button id="bL">弱</button><button id="bH">強</button><button id="bG">守</button><button id="bD">避</button><button id="bS">突</button></div>
+<div id="keys">移動 W A S D　弱 J　強 K　守（捨） L　構え技 I　避 Space　見回す ドラッグ</div></div>
+<style>
+#ttl{position:absolute;left:0;right:0;top:max(18px,env(safe-area-inset-top));text-align:center;pointer-events:none}
+#ttl h1{font-size:clamp(46px,14vw,92px)}#ttl p{margin:6px 0 0;font-size:16px}
+#menu{position:absolute;inset:auto 0 0;background:var(--ink);color:var(--paper);padding:14px 16px max(16px,env(safe-area-inset-bottom))}
+#menu>div{max-width:620px;margin:auto}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:center;margin-bottom:9px}.vs button{height:52px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink);font-weight:900;font-size:17px;line-height:1.15;text-align:left;opacity:.62}.vs .face{width:36px;height:36px;flex:none}.vs small{display:block;font-size:12px;font-weight:700}.vs button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--paper)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.four button{height:54px;color:var(--ink);font-weight:900;font-size:14px;line-height:1;opacity:.8;white-space:nowrap}.four .face{width:27px;height:27px;margin:0 auto 3px}.vs #pick-any{width:44px;padding:0;justify-content:center;font-family:'Kaisei Tokumin',serif;font-weight:800;font-size:21px;color:var(--paper);border:2px solid var(--paper);opacity:1}
+.four button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--paper)}.four .ot{opacity:.3}#exr{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#exl{grid-column:1/-1;font-size:13px;line-height:1;margin:2px 0 -1px;white-space:nowrap}
+.ex{display:flex;gap:3px;align-items:center;font-size:12px;font-weight:900;height:16px;margin-top:3px;line-height:1}.ex span{margin-right:3px}.ex i{width:9px;height:9px;border:2px solid var(--ink)}.ex i.w{background:var(--ink)}.ex.full i.w{background:var(--paper)}.lost{color:var(--ink);background:var(--paper);width:max-content;padding:0 4px}.r .lost{margin-left:auto}.r .ex{flex-direction:row-reverse}.r .ex span{margin:0 0 0 3px}
+#tip{margin:11px 0 7px;font-size:14px;line-height:1.5;min-height:6em}
+.how{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 12px}.how b{font-family:'Kaisei Tokumin',serif;font-weight:800;font-size:16px;margin-right:5px;color:var(--och)}
+.go{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px}
+#lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--paper)}#lv button{height:50px;font-size:15px}#lv [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#menu .go>button,.pan button{height:54px;background:var(--red);color:var(--paper);font-weight:900;font-size:19px}
+#menu button:focus-visible{outline-color:var(--paper)}
+.cr{margin:10px 0 0;font-size:13px;opacity:.75;text-align:center}
+@media(orientation:landscape) and (max-height:560px){#ttl{right:50%;top:8px}#ttl h1{font-size:44px}#menu{inset:0 0 0 auto;width:min(52%,430px);overflow-y:auto;padding-top:14px}.cr{margin-top:8px}}
+@media(max-height:720px){.four button{height:37px;font-size:14.5px}.four .face{display:none}.four button{box-sizing:border-box}#tip{font-size:13.5px;line-height:1.45;min-height:5.8em;margin:9px 0 6px}.how{font-size:13px;gap:1px 13px;margin-bottom:9px}.how b{font-size:15px}.vs button{height:46px}.vs{margin-bottom:8px}.cr{margin-top:7px;font-size:12px}}
+@media(max-height:720px){.how .x{display:none}.vs.kv button{height:38px}.kv .th{height:34px}}
+@media(orientation:portrait) and (max-height:720px){#menu{padding-top:11px}#ttl{top:max(10px,env(safe-area-inset-top))}#ttl h1{font-size:44px}#ttl p{margin-top:2px;font-size:14px}}
+@media(orientation:portrait) and (max-height:690px){#ttl p{display:none}}
+@media(orientation:portrait) and (max-height:620px){#ttl{top:6px}#ttl h1{font-size:34px}#ttl p{display:none}#menu{padding-top:8px;padding-bottom:10px}.vs button{height:42px}.four button{height:33px}#menu .go>button{height:48px}#lv button{height:44px}#tip{margin:7px 0 5px}.how{margin-bottom:7px}.cr{margin-top:5px}}
+@media(orientation:landscape) and (max-height:560px){#tip{min-height:4.35em}#menu{padding-top:10px}#lv button{height:44px}#menu .go>button{height:48px}.go{position:sticky;bottom:-1px;background:var(--ink);padding:6px 0 8px}#menu{padding-bottom:0}.cr{padding-bottom:12px}.cr{margin-top:5px}}
+@media(orientation:landscape) and (min-height:561px){#menu{left:50%;right:auto;transform:translateX(-50%);width:640px;bottom:18px}}
+.kv button,.vs.kv button{height:42px;padding:0 6px;opacity:1;background:#d9d2c2;justify-content:center;box-shadow:none}.kv b{font-size:14px;width:44px;text-align:center}.th{display:block;aspect-ratio:720/232;object-fit:contain}.kv .th{height:38px;max-width:100%}
+#kname{position:absolute;left:12px;right:12px;top:max(16px,env(safe-area-inset-top));text-align:center;font-size:clamp(25px,7.4vw,46px);line-height:1.15;pointer-events:none}
+#kpan{position:absolute;inset:auto 0 0;height:56%;background:var(--ink);color:var(--paper);padding:12px 16px max(14px,env(safe-area-inset-bottom))}#kpan>div{max-width:620px;height:100%;margin:auto;display:flex;flex-direction:column;gap:10px}
+.kt{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--paper);flex:none}.kt button{height:44px;font-weight:700;font-size:15px}.kt [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#klist{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));grid-auto-rows:max-content;gap:9px;padding:4px;overscroll-behavior:contain}#klist button{color:var(--ink);padding:7px 7px 8px;font-size:13.5px;font-weight:900;line-height:1.2}#klist .th{width:100%;margin-bottom:4px}#klist small{display:block;width:max-content;max-width:100%;margin:4px auto 0;padding:2px 7px;background:var(--ink);color:var(--paper);font-size:12px}#klist [aria-pressed=true]{box-shadow:0 0 0 4px var(--red)}
+#kok{flex:none;height:52px;background:var(--red);color:var(--paper);font-weight:900;font-size:18px}#kpan button:focus-visible{outline-color:var(--paper)}
+@media(orientation:landscape){#kpan{inset:0 0 0 auto;width:min(52%,560px);height:auto}#kname{right:min(52%,560px);font-size:clamp(24px,3.6vw,44px)}}
+.pan{position:absolute;left:0;right:0;top:0;bottom:0;padding:16px}
+.pan>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:var(--ink);color:var(--paper);padding:26px 22px;text-align:center}
+.pan .big{font-size:58px}.pan p{margin:10px 0 18px}.pan button{display:block;width:100%;margin-top:10px}.pan button.s{background:none;border:2px solid var(--paper);font-size:16px}
+#ra img{max-width:100%;max-height:40vh}#result>div{top:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+#err{position:absolute;inset:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;padding:24px;text-align:center}#err[hidden]{display:none}
+</style>
+<div id="ttl" data-only="title"><h1>デューレイ</h1><p>八つの構え＋エクストラ　試作版</p></div>
+<div id="menu" data-only="title"><div>
+<div class="vs"><button id="side-me"></button><button id="pick-any" aria-label="おまかせで選ぶ">運</button><button id="side-foe"></button></div>
+<div class="vs kv"><button id="kn-me"></button><b>ナイフ</b><button id="kn-foe"></button></div>
+<div class="four" id="picks"></div>
+<p id="tip"></p>
+<div class="how"><span><b>弱</b><span id="lname">3連まで</span></span><span><b>強</b><span id="hname">重く遅い</span></span><span><b id="gdkey">守</b><span id="gdname">押し続ける</span></span><span><b id="spkey">突</b><span id="spname"></span></span><span><b>避</b>倒した方へかわす</span><span class="x"><b>画面をなぞる</b>見回す</span><span class="x"><b>運</b>おまかせで選ぶ</span></div>
+<div class="go"><div id="lv"><button>稽古</button><button>初級</button><button>中級</button><button>上級</button><button>達人</button></div><button id="go">始め</button></div>
+<div class="go sub"><p class="cr">声　VOICEVOX：青山龍星<br>曲　チルな日常</p><button id="look">観戦</button></div></div></div>
+<h2 id="kname" class="big" data-only="knife"></h2>
+<div id="kpan" data-only="knife"><div><div class="kt"><button id="kt-me">自分のナイフ</button><button id="kt-foe">相手のナイフ</button></div><div id="klist"></div><button id="kok">これにする</button></div></div>
+<div class="pan" data-only="pause" id="pausep"><div><div class="big">休止</div><button id="res">続ける</button><button id="mute" class="s">音を消す</button><button id="quit" class="s">構えを選び直す</button></div></div>
+<div class="pan" data-only="result" id="result"><div><div id="ra"></div><div class="big" id="rt"></div><p id="rs"></p><button id="next" hidden>別の二人を観る</button><button id="again">もう一度</button><button id="back" class="s">構えを選び直す</button></div></div>
+<div id="err" hidden>この端末のブラウザでは3D表示（WebGL2）が使えないようです。OSやブラウザを新しくすると動くことがあります。</div>
+<script src="model.js"></script><script src="knives.js"></script><script src="rig.js"></script><script src="render.js"></script><script src="game.js"></script>
+</body></html>
