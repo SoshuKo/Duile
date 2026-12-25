@@ -41,6 +41,7 @@ python3 -m http.server 8000
 | `knives.js` | ナイフ・銃・賽子の3Dモデル（自動生成） |
 | `snd/` | 曲、効果音、読み上げ |
 | `icon*.png` `og.jpg` | アイコンと、リンクを共有したときの絵 |
+| `sitemap.xml` `robots.txt` `llms.txt` `feed.xml` `manifest.webmanifest` `404.html` | 検索・共有・ホーム画面追加のためのサイト整備 |
 | `tools/` | 3Dモデルを作るスクリプト |
 
 ## 3Dモデルを作り直す
