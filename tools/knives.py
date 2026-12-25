@@ -350,7 +350,7 @@ def fox1():
     k.loft([(66,322,440,22),(78,309,454,30),(96,309,454,31),(112,326,437,29),(121,329,434,29)],F2,16,1);k.loft([(121,327,436,31),(132,328,435,31)],F,16,1);grid(k,[(132,330,432,31),(200,320,440,35),(300,316,443,36),(400,322,438,35),(476,331,428,31)],'#47484a','#393a3b');k.loft([(476,325,434,32),(492,323,436,32)],F,16,1);k.loft([(492,322,437,31),(504,312,448,26),(514,288,470,18),(520,270,488,14)],F2,16,1);return k
 # ---- ロント刀「桜月」。y=峰→刃
 MU=[(520,411),(640,421),(760,428),(880,432),(1000,434),(1120,431),(1240,425),(1360,418),(1470,410),(1560,404)];ED=[(520,480),(640,485),(760,490),(880,492),(1000,491),(1120,488),(1240,480),(1360,469),(1470,457),(1560,446)]
-def blade(k,up='#dba3ae',mid='#e6b6be',low='#f2d3d9',edge='#fbecef',ridge='#c98c9a'):
+def blade(k,up='#dba3ae',mid='#e6b6be',low='#f2d3d9',edge='#fbecef',ridge='#c98c9a',wave=False):
     sh=lambda i:MU[i][1]+(ED[i][1]-MU[i][1])*.60;hm=lambda i:MU[i][1]+(ED[i][1]-MU[i][1])*.80;n=len(MU)
     st=lambda a,b,za,zb,c:[(k.both([[MU[i][0],a(i),za],[MU[i+1][0],a(i+1),za],[MU[i][0],b(i),zb]],c,1),k.both([[MU[i][0],b(i),zb],[MU[i+1][0],a(i+1),za],[MU[i+1][0],b(i+1),zb]],c,1)) for i in range(n-1)]
     m=lambda i:MU[i][1];e=lambda i:ED[i][1];q=lambda i:m(i)+4
@@ -362,6 +362,15 @@ def blade(k,up='#dba3ae',mid='#e6b6be',low='#f2d3d9',edge='#fbecef',ridge='#c98c
     # 刃の中ほどに、霞んだ紫の山並み
     r=np.random.default_rng(12);x=575.;ys=lambda x:float(np.interp(x,[p[0] for p in MU],[sh(i) for i in range(n)]));yq=lambda x:float(np.interp(x,[p[0] for p in MU],[q(i) for i in range(n)]))
     def pt(x,h):y0,y1=ys(x),yq(x);u=np.clip(h/(y0-y1),0,1);return[x,y0-(y0-y1)*u-.6,7.2-2.0*u+.55]
+    if wave: # 刃の中ほどを流れる波
+        for ph,am,wd,c2,lf in((0,.30,4.2,'#8fc3e4',.5),(1.9,.24,2.4,'#cfe8f6',.8)):
+            R=[]
+            for i,x_ in enumerate(np.linspace(545,1500,74)):
+                e=np.sin(np.pi*(x_-545)/955)**.5;h0=(ys(x_)-yq(x_));u=.40+am*e*np.sin((x_-545)/48+ph)*(1+.3*np.sin(x_/210));w_=wd*(.45+.55*abs(np.cos((x_-545)/48+ph)))*e+.5;a_,b_=pt(x_,h0*u-w_),pt(x_,h0*u+w_);a_[2]+=lf;b_[2]+=lf;R.append((a_,b_))
+            for (a_,b_),(c_,d_) in zip(R[:-1],R[1:]):k.both([a_,c_,b_],c2,0);k.both([b_,c_,d_],c2,0)
+        for i in range(26):
+            x_=r.uniform(560,1480);h0=ys(x_)-yq(x_);p_=pt(x_,h0*r.uniform(.45,.92));z_=r.uniform(1.1,2.2);k.both([[p_[0]-z_,p_[1],p_[2]+.3],[p_[0],p_[1]-z_,p_[2]+.3],[p_[0]+z_,p_[1]+z_*.3,p_[2]+.3]],'#bfe2f5',0)
+        return
     V=['#a98bb4','#8f73a3','#c4a9c9','#7f6696'];j=0
     while x<1430:
         w=r.uniform(24,46);amp=1-abs((x-1000)/470)**2.2;hh=r.uniform(11,26)*max(.25,amp);a_,b_,c_=pt(x,0),pt(x+w*r.uniform(.4,.6),hh),pt(x+w,0);m_=pt(x+w*.62,0)
@@ -385,13 +394,19 @@ def sakura2():
     k=K(444,.96);blade(k);tsuka(k,'#cfc8bb','#1d1b1f','#a59f93','#7c766b');habaki(k,'#c9c2b4')
     k.loft([(458,372,516,64),(463,366,522,70),(479,366,522,70),(484,372,516,64)],'#a8a297',18,1,1,nar=False);k.loft([(485,384,504,54),(488,388,500,50)],'#77716a',18,1,1,nar=False);k.loft([(452,384,504,54),(456,388,500,50)],'#77716a',18,1,1,nar=False)
     k.disc(471,444,69,15,'#c3b1f2',9,8,0);k.disc(471,444,68,20,'#7d776f',2,12,1);return k
+def choseki():
+    """潮汐。青い刃に波、紺の柄、水の透かしの丸い鍔"""
+    k=K(444,.96);blade(k,'#2f679f','#5fa3cb','#9fd0e2','#e2f4f6','#3f78ae',True);tsuka(k,'#2f7196','#1c2f5e','#6d6d70','#5a9cc4');habaki(k,'#77777a')
+    k.loft([(456,372,516,60),(462,366,522,66),(479,366,522,66),(485,372,516,60)],'#6a6a6e',18,1,1,nar=False);k.loft([(486,386,502,50),(489,390,498,46)],'#4d4d52',18,1,1,nar=False)
+    for y0,y1,z_ in((374,398,53),(396,420,60),(470,494,60),(490,512,53)):k.loft([(484,y0,y1,z_-20),(489.5,y0+4,y1-4,z_-24)],'#6fb4d8',8,1,1,nar=False)
+    k.disc(470,444,65,12,'#b9a6ea',8,8,0);k.disc(470,444,64,17,'#48484d',2,12,1);return k
 def saya_(k,col,mouth,end,band=None):
     """鞘。刀身と同じ反り"""
     S=[(x,(a+b)/2-(b-a)/2-7,(a+b)/2+(b-a)/2+7,17) for (x,a),(_,b) in zip(MU,ED)];S[0]=(496,*S[0][1:]);S+=[(1640,392,452,15),(1668,396,446,13),(1676,404,438,9)]
     k.loft(S,col,14,0,.8,nar=False);k.loft([(488,398,491,20),(494,396,493,22),(528,398,493,21)],mouth,14,1,.8,nar=False);k.loft([(1622,391,455,18),(1662,394,449,17),(1684,402,440,11)],end,14,1,.8,nar=False)
     if band:k.loft([(640,411,497,21),(664,413,499,21)],band,12,0,.8,nar=False);k.loft([(676,414,500,21),(684,415,500,21)],band,12,0,.8,nar=False)
     return k
-SW=[('sakura','桜月',sakura,'#f7b9c9'),('sakura2','桜月（カクヤ）',sakura2,'#d9c3ff'),('saya1',None,lambda:saya_(K(444),'#2c2528','#5c5750','#5c5750','#7e2b34'),None),('saya2',None,lambda:saya_(K(444),'#efe7da','#2b282b','#2b282b'),None)]
+SW=[('sakura','桜月',sakura,'#f7b9c9'),('sakura2','桜月（カクヤ）',sakura2,'#d9c3ff'),('choseki','潮汐',choseki,'#7cc4ec'),('saya3',None,lambda:saya_(K(444),'#1b1c22','#6d6d70','#6d6d70','#23365f'),None),('saya1',None,lambda:saya_(K(444),'#2c2528','#5c5750','#5c5750','#7e2b34'),None),('saya2',None,lambda:saya_(K(444),'#efe7da','#2b282b','#2b282b'),None)]
 def megane():
     """細い縁の眼鏡（頭の骨からの位置）"""
     from koto import tubes
@@ -400,6 +415,16 @@ def megane():
         c=A([.119,1.634,.034*s]);n=14;L=[c+A([-.006*abs(np.sin(a))*0-.010*(np.cos(a)*s>0)*abs(np.cos(a)),.0185*np.sin(a),.0255*np.cos(a)]) for a in np.arange(n+1)/n*2*np.pi];Q.append(L);Q.append([A([.109,1.640,.0595*s]),A([.098,1.643,.074*s]),A([.050,1.644,.088*s]),A([-.005,1.636,.093*s])])
     Q.append([A([.119,1.638,-.0085]),A([.124,1.642,0]),A([.119,1.638,.0085])]);v,n,t=tubes(Q);v=A(v)
     d=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;v=v-n/d*.0036+n/d*.0021;return v-o,n/d,t
+def eyes4():
+    """四つの赤い眼（頭の骨からの位置）。両の目と、その上にもう二つ"""
+    V,N,T=[],[],[];o=A([.005,1.50,0.])
+    for s in(-1,1):
+        for c,n,w,h_,ti in((A([.1085,1.638,.0315*s]),A([1,.05,.30*s]),.0165,.0068,.10),(A([.1035,1.6735,.0275*s]),A([1,.32,.30*s]),.0150,.0062,.42)):
+            n=n/np.linalg.norm(n);u=np.cross(A([0,1.,0]),n);u/=np.linalg.norm(u);u=u*(1 if u[2]*s>0 else -1);v=np.cross(n,u);v=v if v[1]>0 else -v;u,v=u*np.cos(ti)+v*np.sin(ti),v*np.cos(ti)-u*np.sin(ti)
+            m=12;P=[c+u*w*np.cos(a)+v*h_*np.sin(a)*(abs(np.sin(a))**.35) for a in np.arange(m)/m*2*np.pi];q=len(V);V.append(c+n*.0045);N.append(n)
+            for p in P:V.append(p);N.append(n)
+            for i in range(m):T.append([q,q+1+i,q+1+(i+1)%m])
+    return A(V)-o,A(N),A(T)
 LIST=[('t00','狐色のナイフ Takt00',fox0,.505,472,46,1350,'#e8bd74'),('t01','狐色のナイフ Takt01',fox1,.50,500,40,1315,'#e8bd74'),
  ('t02','Takt02+24',lambda:takt(0,0,0,NV,('#255a38','#0f2f1b','#b08a36','#48606b','#48606b','#173c25'),MC,'#a57c28'),.50,508,40,1315,'#7f7bc0'),('t03','Takt03',t03,.50,508,40,1315,'#ff6a58'),
  ('t04','Takt04',lambda:armor('#343a42','#5b5955','#4a4846','#262729','#b4b6ba','#a2a4a8','#bdb5aa',('#928e87','#3b3937','#aaa69f'),('#4b4a47','#3c3b39')),.51,498,28,1346,'#6c747f'),
@@ -429,6 +454,7 @@ if __name__=='__main__':
         C=A([[*t[1],255 if t[2] else 0] for t in k.T])[ok];r,nv=pack(P.reshape(-1,3),np.repeat(N,3,0),np.repeat(C,3,0),name,trail,3.5e4);r['s']=7e4;print(n,'面',len(P),'点',nv,'切っ先',r['tip'])
         if name:out[n]={**r,'fix':1}
         else:own[n]={q:r[q] for q in'vnkts'}
+    v,nn,tt=eyes4();own['eyes4']=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),6),'u1'),t=b64(tt.reshape(-1),'<u2'))
     v,nn,tt=megane();own['megane']=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),6),'u1'),t=b64(tt.reshape(-1),'<u2'))
     from extra import die
     p,n_,c_=die();q=np.c_[np.round(p*1e4),np.round(n_*127),c_].astype(int);u,ix=np.unique(q,axis=0,return_inverse=True)
