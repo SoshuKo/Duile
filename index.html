@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [data-only]{display:none}
-body[data-view=load] [data-only~=load],body[data-view=title] [data-only~=title],body[data-view=select] [data-only~=select],body[data-view=moves] [data-only~=moves],body[data-view=help] [data-only~=help],body[data-view=fight] [data-only~=fight],body[data-view=pause] [data-only~=pause],body[data-view=result] [data-only~=result],body[data-view=knife] [data-only~=knife],body[data-view=rank] [data-only~=rank]{display:block}
+body[data-view=load] [data-only~=load],body[data-view=title] [data-only~=title],body[data-view=select] [data-only~=select],body[data-view=moves] [data-only~=moves],body[data-view=help] [data-only~=help],body[data-view=fight] [data-only~=fight],body[data-view=pause] [data-only~=pause],body[data-view=result] [data-only~=result],body[data-view=knife] [data-only~=knife],body[data-view=rank] [data-only~=rank],body[data-view=online] [data-only~=online]{display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #menu,.pan,#kpan{opacity:.999}
 </style><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=44324b79"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=f8f28505"></head><body data-view="load">
@@ -85,7 +85,7 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 #ttl h1{font-size:clamp(62px,19vw,118px);letter-spacing:-.02em;white-space:nowrap}#ttl p{margin:10px 0 0;font-size:17px;font-weight:900;line-height:1.4}
 #home{position:absolute;left:0;right:0;bottom:0;padding:0 20px max(16px,env(safe-area-inset-bottom))}#home>div{max-width:440px;margin:auto}
 #home button{display:block;width:100%;height:56px;background:var(--ink);color:var(--paper);font-weight:900;font-size:19px}#home #hgo{height:68px;background:var(--red);font-size:25px}
-#home #kumi{margin-top:10px}#lv.km{grid-template-columns:repeat(4,minmax(0,1fr))}#lv.km button:first-child,.kt[hidden]{display:none}.vs button:disabled{cursor:default}
+#home .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#home .two2 button{font-size:17px;padding:0 4px}#lv.km{grid-template-columns:repeat(4,minmax(0,1fr))}#lv.km button:first-child,.kt[hidden]{display:none}.vs button:disabled{cursor:default}
 #home .two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}#home .two button{font-size:16px;padding:0 4px}.cr{margin:14px 0 0;font-size:13px;text-align:center;line-height:1.4}
 #rl{position:absolute;left:50%;bottom:calc(22% - 72px);transform:translateX(-50%);width:200px;height:56px;background:var(--ink);color:var(--paper);font-weight:900;font-size:18px}body:not([data-view=load]) #rl{display:none}#load{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-size:17px;font-weight:900}
 /* 構え選び */
@@ -135,11 +135,34 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 .rk-name input::placeholder,.pan input::placeholder{color:#f0e9da88}
 #rank #rk-submit{background:var(--red);color:var(--paper)}#rank button[hidden]{display:none}
 .pan input{width:100%;margin-top:12px;text-align:center}.pan #rs-rank{margin:12px 0 0;font-weight:900}.pan #rs-rank:empty{display:none}#rk-reg[hidden]{display:none}
+/* オンライン対戦 */
+#on-lobby{display:flex;flex-direction:column;min-height:0;flex:1}
+#online h3{font-size:17px;margin:18px 0 8px;font-weight:900}
+#online select{flex:1;min-width:0;height:48px;padding:0 12px;border:2px solid var(--paper);background:var(--ink);color:var(--paper);font:inherit;font-size:16px}
+.on-row{display:flex;gap:10px}.on-row input{flex:1;min-width:0;height:52px;padding:0 12px;border:2px solid var(--paper);background:none;color:var(--paper);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+.on-row input::placeholder{color:#f0e9da88}
+#online .on-row button{margin-top:0;width:110px;flex:none;background:var(--red);color:var(--paper)}
+#online .mini{display:inline-block;height:34px;margin:0 0 0 8px;padding:0 14px;font-size:14px;vertical-align:middle}
+.on-list{margin-top:2px}
+#on-rooms{list-style:none;margin:0;padding:0}
+#on-rooms li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #f0e9da33}
+#on-rooms .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#on-rooms .who small{display:block;font-size:12.5px;opacity:.75}
+#on-rooms li>button{margin-top:0;height:44px;padding:0 18px;font-size:15px}
+#on-rooms .pw{grid-column:1/-1;display:flex;gap:10px}
+#on-rooms .pw input{flex:1;min-width:0;height:46px;padding:0 12px;border:2px solid var(--paper);background:none;color:var(--paper);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#on-rooms .pw button{margin-top:0;height:46px;padding:0 18px;background:var(--red);color:var(--paper);font-size:15px}
+#on-msg{margin:14px 0;text-align:center}
+#on-wait{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#on-wait[hidden],#on-lobby[hidden]{display:none}
+#on-wait-msg{font-size:19px;font-weight:900;line-height:1.7}
+#net-wait{position:absolute;left:50%;top:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 16px;font-weight:900;font-size:15px;pointer-events:none;z-index:5}
+#net-wait[hidden]{display:none}
 #err{position:absolute;inset:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;padding:24px;text-align:center}#err[hidden]{display:none}
 </style>
 <div id="ttl" data-only="load title"><h1>デューレイ</h1><p>ナイフで斬り合う、一対一の三本勝負</p></div>
 <div id="load" data-only="load" role="status">読み込んでいます</div>
-<div id="home" data-only="title"><div><button id="hgo">対戦する</button><button id="kumi">10人組み手</button><div class="two"><button id="rank-b">ランキング</button><button id="look">観戦する</button><button id="howto">遊び方</button></div><p class="cr">声 VOICEVOX：青山龍星　曲 チルな日常</p></div></div>
+<div id="home" data-only="title"><div><button id="hgo">対戦する</button><div class="two2"><button id="kumi">10人組み手</button><button id="online-b">オンライン対戦</button></div><div class="two"><button id="rank-b">ランキング</button><button id="look">観戦する</button><button id="howto">遊び方</button></div><p class="cr">声 VOICEVOX：青山龍星　曲 チルな日常</p></div></div>
 <div id="bar" data-only="select"><div><button id="home-b">戻る</button><h2 class="big" id="shead">構えを選ぶ</h2><button id="pick-any">おまかせ</button></div></div>
 <div id="menu" data-only="select"><div>
 <div class="vs"><button id="side-me"></button><button id="side-foe"></button></div>
@@ -150,6 +173,7 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 <div class="sheet" data-only="help" id="help"><div><h2 class="big">遊び方</h2><div class="sc"><p>相手の体力を先に0にすると一本。二本取ると勝ちです。左の丸いスティックで動き、右のボタンで戦います。</p>
 <dl><dt>弱</dt><dd>速い攻撃。続けて押すと連撃になる</dd><dt>強</dt><dd>遅いが重い攻撃。守りを崩しやすい</dd><dt>守</dt><dd>押しているあいだ、正面の攻撃を防ぐ</dd><dt>避</dt><dd>スティックを倒した方へかわす<small>続けて使うと、かわせる時間が短くなる</small></dd><dt class="k">技</dt><dd>構えごとに違う特別な技。右上の黒いボタン</dd></dl>
 <h3>10人組み手</h3><p>一人で十人と続けて戦います。体力は次の相手へ持ち越し、一人倒すたびに少し戻ります。五人目は師範代、十人目は師範です。難しさごとに記録が残り、名前を入れてランキングにも載せられます。</p>
+<h3>オンライン対戦</h3><p>部屋を作って相手を待つか、部屋一覧から入って対戦します。パスワード付きの部屋は、4桁の数字を知っている人だけが入れます。二本取ると勝ちで、終わったら再戦も申し込めます。</p>
 <h3>こつ</h3><p>守り続けると体勢が崩れ、大きな隙ができます。体力の下の細い線が赤くなったら、避けて離れてください。<br>相手の横や背中に回ると、守られずに斬れます。<br>画面をなぞると、まわりを見渡せます。</p>
 <div class="pc"><h3>キーボード</h3><p>移動 W A S D　弱 J　強 K　守 L　技 I　避 Space　休止 Esc</p></div></div><button id="hc">閉じる</button></div></div>
 <div class="sheet" data-only="rank" id="rank"><div><h2 class="big">10人組み手 ランキング</h2>
@@ -158,6 +182,18 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 <label class="rk-name">名前<input id="rk-name" maxlength="12" placeholder="ランキングに載る名前" autocomplete="nickname"></label>
 <button id="rk-submit" hidden>自己記録を登録</button>
 <button id="rk-close">閉じる</button></div></div>
+<div class="sheet" data-only="online" id="online"><div><h2 class="big">オンライン対戦</h2>
+<div id="on-lobby">
+<label class="rk-name">名前<input id="on-name" maxlength="12" placeholder="対戦で表示される名前" autocomplete="nickname"></label>
+<label class="rk-name">構え<select id="on-char" aria-label="自分の構え"></select></label>
+<h3>部屋を作る</h3>
+<div class="on-row"><input id="on-pass" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4桁パスワード（空欄なら公開）" aria-label="部屋のパスワード"><button id="on-create">作る</button></div>
+<h3>部屋一覧<button id="on-refresh" class="mini">更新</button></h3>
+<div class="sc on-list"><ul id="on-rooms"></ul><p id="on-msg" role="status"></p></div>
+</div>
+<div id="on-wait" hidden><p id="on-wait-msg" role="status"></p><button id="on-cancel">部屋を閉じる</button></div>
+<button id="on-close">閉じる</button></div></div>
+<div id="net-wait" hidden>通信待ち…</div>
 <h2 id="kname" class="big" data-only="knife"></h2>
 <div id="kpan" data-only="knife"><div><div class="kt"><button id="kt-me">自分のナイフ</button><button id="kt-foe">相手のナイフ</button></div><div id="klist"></div><button id="kok">これにする</button></div></div>
 <div class="pan" data-only="pause" id="pausep"><div><div class="big">休止</div><button id="res">続ける</button><button id="mute" class="s">音を消す</button><button id="quit" class="s">構えを選び直す</button></div></div>
@@ -166,5 +202,5 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 <script>
 // 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
 addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
-</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=66d00a6f"></script><script src="render.js?v=76d414f2"></script><script src="game.js?v=36df0277"></script>
+</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=66d00a6f"></script><script src="render.js?v=76d414f2"></script><script src="game.js?v=4447de72"></script>
 </body></html>
