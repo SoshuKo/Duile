@@ -4,7 +4,7 @@ const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
 const SUN=nz([-.42,1.0,.62]);
 const GROUND=`
 uniform vec3 uCL,uCR,uWC,uInk;uniform float uSplit,uEdge;uniform vec4 uW;uniform vec4 uRip[8];
-float ln(float e,float w,float f){return 1.-smoothstep(w,w+1.3*f,e);}
+float ln(float e,float w,float f){return f>.5?0.:1.-smoothstep(w,w+1.3*f,e);}
 float h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5);}
 vec3 ground(vec2 p,float far){
  float fx=fwidth(p.x),fw=fwidth(length(p));vec3 c=mix(uCL,uCR,smoothstep(-fx,fx,p.x-uSplit));float d=length(p-uW.xy);
@@ -19,7 +19,7 @@ vec3 ground(vec2 p,float far){
 // 場の杭と縄、外側の幟。位置をつかむ目印
 function scene(){const V=[],tri=(a,b,c,na,nb,nc,k)=>{for(const[p,n]of[[a,na],[b,nb],[c,nc]])V.push(...p,...n,k)},tube=(a,b,r,k,m=7)=>{const d=nz(sub(b,a)),s=nz(cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0])),t=cross(d,s),n=i=>{const q=i/m*2*Math.PI;return add(mul(s,Math.cos(q)),mul(t,Math.sin(q)))};for(let i=0;i<m;i++){const x=n(i),y=n(i+1),A=add(a,mul(x,r)),B=add(a,mul(y,r)),C=add(b,mul(x,r)),E=add(b,mul(y,r));tri(A,B,C,x,y,x,k);tri(B,E,C,y,y,x,k);tri(C,E,b,d,d,d,k)}};
  const N=20,at=(i,r,h)=>[Math.cos((i+.5)/N*2*Math.PI)*r,h,Math.sin((i+.5)/N*2*Math.PI)*r];for(let i=0;i<N;i++){tube(at(i,6.35,0),at(i,6.35,.56),.05,0);const a=at(i,6.35,.44),b=at(i+1,6.35,.44);let p=a;for(let k=1;k<=6;k++){const u=k/6,q=[mix(a[0],b[0],u),.44-.16*4*u*(1-u),mix(a[2],b[2],u)];tube(p,q,.017,1,5);p=q}}
- for(let i=0;i<8;i++){const t=(i+.5)/8*2*Math.PI,c=Math.cos(t),s=Math.sin(t),R=14.5,p=[c*R,0,s*R],T=[-s,0,c];tube(p,add(p,[0,2.9,0]),.05,2);tube(add(p,[0,2.8,0]),add(add(p,[0,2.8,0]),mul(T,.80)),.03,2,5);const K=c<0?3:4,g=(u,v)=>add(add(p,mul(T,.07+u*.70)),add([0,2.76-v*1.75,0],mul([c,0,s],Math.sin(v*5+u*2+i)*.07*v+Math.sin(u*3.1)*.05)));for(let y=0;y<8;y++)for(let x=0;x<3;x++){const a=g(x/3,y/8),b=g((x+1)/3,y/8),d=g(x/3,(y+1)/8),e=g((x+1)/3,(y+1)/8),n=nz(cross(sub(b,a),sub(d,a))),k=y===1||y===6?7-K:K;tri(a,b,d,n,n,n,k);tri(b,e,d,n,n,n,k)}}
+ for(let i=0;i<8;i++){const t=(i+.5)/8*2*Math.PI,c=Math.cos(t),s=Math.sin(t),R=14.5,p=[c*R,0,s*R],T=[-s,0,c];tube(p,add(p,[0,2.9,0]),.05,2);tube(add(p,[0,2.8,0]),add(add(p,[0,2.8,0]),mul(T,.80)),.03,2,5);const K=c<0?3:4,g=(u,v)=>add(add(p,mul(T,.07+u*.70)),add([0,2.76-v*1.75,0],mul([c,0,s],Math.sin(v*5+u*2+i)*.07*v+Math.sin(u*3.1)*.05)));for(let y=0;y<8;y++)for(let x=0;x<3;x++){const a=g(x/3,y/8),b=g((x+1)/3,y/8),d=g(x/3,(y+1)/8),e=g((x+1)/3,(y+1)/8),n=[-c,.15,-s],k=y===1||y===6?7-K:K;tri(a,b,d,n,n,n,k);tri(b,e,d,n,n,n,k)}}
  return new Float32Array(V)}
 class Renderer{
  constructor(cv){this.cv=cv;const gl=this.gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)throw new Error('no webgl2');this.dpr=Math.min(2,window.devicePixelRatio||1);this.rip=new Float32Array(32);this.wipe=[0,0,0,0];this.wc=[1,1,1];this.ink=hex('#252924');this.split=0;this.edge=4;this.cl=hex('#dcb877');this.cr=hex('#93b7b0');
