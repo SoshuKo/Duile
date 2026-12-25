@@ -611,6 +611,33 @@ const REC=(()=>{try{return JSON.parse(localStorage.getItem('dl-kumi')||'{}')||{}
 const mmss=t=>Math.floor(t/60)+'分'+String(Math.floor(t%60)).padStart(2,'0')+'秒';
 /** 記録。多く抜いたほう、十人とも抜いたなら速いほうを残す */
 function record(n,t){const o=REC[G.kl],b=!o||n>o.n||n===10&&o.n===10&&t<o.t;if(b){REC[G.kl]={n,t,c:G.me};try{localStorage.setItem('dl-kumi',JSON.stringify(REC))}catch(e){}}return b}
+
+// ===== ランキング（10人組み手） =====
+// 記録はCloudflare側（duile-api）に難しさごとに保存され、端末ごとの匿名IDで自己記録を上書きする。
+const RK_API='https://duile-api.chitian-kokkota.workers.dev';
+const rkPid=()=>{let id=null;try{id=localStorage.getItem('dl-pid');if(!id){id=crypto.randomUUID?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('dl-pid',id)}}catch(e){id=id||'anon-'+Math.random().toString(36).slice(2,12)}return id};
+const rkName=()=>{try{return (localStorage.getItem('dl-name')||'').trim()}catch(e){return ''}};
+const rkSaveName=n=>{try{localStorage.setItem('dl-name',n)}catch(e){}};
+async function rkSubmit(level,n,t,c,name){const r=await fetch(RK_API+'/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({playerId:rkPid(),name,level,n,time:Math.round(t*10)/10,char:c})});if(!r.ok)throw new Error(''+r.status);return r.json()}
+let rkLv=4;
+function rkOwnBtn(){const o=REC[rkLv],b=$('rk-submit');b.hidden=!(o&&o.n>=1);if(o)b.textContent=`自己記録（${LV[rkLv].name} ${o.n===10?'十人抜き':o.n+'人抜き'} ${mmss(o.t)}）を登録`}
+async function rkShow(level){rkLv=level;document.querySelectorAll('#rk-lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lv===level));const list=$('rk-list'),msg=$('rk-msg');list.innerHTML='';msg.textContent='読み込んでいます';rkOwnBtn();
+ try{const r=await fetch(`${RK_API}/ranking?level=${level}&playerId=${encodeURIComponent(rkPid())}`);if(!r.ok)throw 0;const d=await r.json();
+  if(!d.entries.length){msg.textContent='まだ記録がありません。一番乗りをどうぞ。';return}
+  msg.textContent=d.myRank&&d.myRank>100?`あなたは${d.myRank}位です`:'';
+  for(const e of d.entries){const li=document.createElement('li');if(e.me)li.className='me';
+   const no=document.createElement('span');no.className='no';no.textContent=e.rank;
+   const who=document.createElement('span');who.className='who';who.textContent=e.name+(e.me?'（あなた）':'');const sm=document.createElement('small');sm.textContent=CHARS[e.char]?.name||'';who.append(sm);
+   const sc=document.createElement('span');sc.className='sc2';sc.textContent=e.n===10?'十人抜き':e.n+'人抜き';const st=document.createElement('small');st.textContent=mmss(e.time);sc.append(st);
+   li.append(no,who,sc);list.append(li)}}
+ catch(e){msg.textContent='ランキングを読み込めませんでした。通信環境を確かめてください。'}}
+function ranking(){scr('rank');$('rk-name').value=rkName();rkShow(Math.max(1,G.lv))}
+/** 組み手の結果画面から登録する。名前が決まっていれば自動で送る */
+function rkResult(n,t){const reg=$('rk-reg'),out=$('rs-rank'),level=G.kl,c=G.me;out.textContent='';reg.hidden=true;if(n<1)return;
+ const done=d=>{out.textContent=`${LV[level].name}ランキング ${d.rank}位${d.improved?'':'（自己記録は'+(d.best.n===10?'十人抜き':d.best.n+'人抜き')+' '+mmss(d.best.time)+'）'}`};
+ const send=async nm=>{out.textContent='ランキングに登録しています';try{done(await rkSubmit(level,n,t,c,nm))}catch(e){out.textContent='ランキングに登録できませんでした'}};
+ const name=rkName();if(name){send(name);return}
+ reg.hidden=false;$('rs-name').value='';$('rs-submit').onclick=()=>{const nm=$('rs-name').value.trim();if(!nm){$('rs-name').focus();return}rkSaveName(nm);reg.hidden=true;send(nm)}}
 function dodge(f){const i=f.in;i.pD=0;const o=other(f);let u=[i.mx,i.mz],l=Math.hypot(...u);if(l<.25){const b=fwd(bearing(f,o));u=[-b[0],-b[1]];l=1}u=[u[0]/l,u[1]/l];const w=fwd(f.yaw),k=u[0]*w[0]+u[1]*w[1],p=lerpPose(f.po.dashB,f.po.dashF,clamp(.5+k*.7,0,1));f.set('dash',20);f.inv=G.tf-(f.dt??-99)<54?5:10;f.dt=G.tf;f.anim([[4,p,'out'],[11,p],[20,f.idle]]);f.sf=0;if(f.sp==='kakuya'&&f.ex>=.8){f.ex-=.8;f.sf=1;f.inv=Math.max(f.inv,11);petals([f.x,1.05,f.z],14,.7);Snd.play('ring',.35,1.5)}if(f.ts&&f.sp==='saya')f.ex2=Math.min(5,f.ex2+.12);f.push(u,f.sf?.25:f.sp==='saya'&&f.ts?.188:f.sp==='fumi'?.178:f.sp==='satsuki'?f.ts?.185:.150:f.sp==='kaien'?[.135,.19,.27][f.md]:.165);Snd.play('cloth',.35)}
 function act(f){const i=f.in,o=other(f);f.mvx=f.mvz=0;
  if(f.free&&G.mode==='fight'){
@@ -867,7 +894,7 @@ function kclose(){G.view.on=false;setup();scr('select');pick()}
 const WV=['横から','背中ごし'],WS=[[1,'等速'],[2,'2倍'],[.5,'半分']];
 function watch(on){G.watch=on;if(on)document.body.dataset.watch='1';else delete document.body.dataset.watch;$('wv').lastElementChild.textContent=WV[G.wv||0];$('ws').lastElementChild.textContent=WS[G.ws||0][1];$('next').hidden=!on}
 function begin(){Snd.start();Snd.music();document.body.dataset.view='fight';G.foe=G.pw===2?'k1':G.foe;setup();if(G.pw===2){G.kl=Math.max(1,G.lv);G.kumi={n:1,t:0,w:0};G.fs[1].lv=G.kl;G.fs.forEach(f=>f.exn='')}G.round=1;G.win=[0,0];G.paused=false;pips();startRound()}
-function result(){if(G.kumi){const K=G.kumi,win=G.last===G.fs[0],n=win?10:K.n-1,b=record(n,K.t);if(win)Snd.play('v_clear');$('rt').textContent=win?'十人抜き':n?n+'人抜き':'敗れた';$('rs').textContent=`${LV[G.kl].name}　${CHARS[G.me].name}　${mmss(K.t)}${b&&n?'　新記録':''}`;$('ra').innerHTML='';document.body.dataset.view='result';return}const w=G.win[0]>G.win[1]?0:G.win[1]>G.win[0]?1:-1;$('rt').textContent=w<0?'引き分け':G.watch?CHARS[G.fs[w].id].name:w===0?'勝ち':'負け';$('rs').textContent=w<0?'':G.watch?`勝ち　${G.win[w]} 対 ${G.win[1-w]}`:`${CHARS[G.fs[w].id].full}　${G.win[0]} 対 ${G.win[1]}`;const v=w>=0&&G.fs[w].c.visual.stand;$('ra').innerHTML=v?`<img src="${v}" alt="">`:'';document.body.dataset.view='result'}
+function result(){if(G.kumi){const K=G.kumi,win=G.last===G.fs[0],n=win?10:K.n-1,b=record(n,K.t);if(win)Snd.play('v_clear');$('rt').textContent=win?'十人抜き':n?n+'人抜き':'敗れた';$('rs').textContent=`${LV[G.kl].name}　${CHARS[G.me].name}　${mmss(K.t)}${b&&n?'　新記録':''}`;$('ra').innerHTML='';rkResult(n,K.t);document.body.dataset.view='result';return}const w=G.win[0]>G.win[1]?0:G.win[1]>G.win[0]?1:-1;$('rt').textContent=w<0?'引き分け':G.watch?CHARS[G.fs[w].id].name:w===0?'勝ち':'負け';$('rs').textContent=w<0?'':G.watch?`勝ち　${G.win[w]} 対 ${G.win[1-w]}`:`${CHARS[G.fs[w].id].full}　${G.win[0]} 対 ${G.win[1]}`;const v=w>=0&&G.fs[w].c.visual.stand;$('ra').innerHTML=v?`<img src="${v}" alt="">`:'';$('rk-reg').hidden=true;$('rs-rank').textContent='';document.body.dataset.view='result'}
 function pause(p){if(document.body.dataset.view!=='fight'&&document.body.dataset.view!=='pause')return;G.paused=p;document.body.dataset.view=p?'pause':'fight';if(Snd.ctx)p?Snd.ctx.suspend():Snd.ctx.resume()}
 
 // ===== 入力 =====
@@ -883,7 +910,7 @@ function letGo(){G.key={};G.stick=[0,0];const f=G.fs[0];if(f)f.in.s=f.in.g=f.in.
  const cv=$('cv');let lid=null,lx=0,ly=0;cv.addEventListener('pointerdown',e=>{if(G.view.on&&lid===null){lid=e.pointerId;ly=e.clientY;lx=e.clientX;cv.setPointerCapture(lid);G.view.drag=true;return}if(lid!==null||G.mode==='title')return;lid=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(lid);G.look.on=true});
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;if(G.view.on){const d=(e.clientY-ly)*.012+(e.clientX-lx)*.008;G.view.r+=d;G.view.v=clamp(d*50,-9,9);ly=e.clientY;lx=e.clientX;return}G.look.y=wrap(G.look.y+(e.clientX-lx)*.42);G.look.p=clamp(G.look.p+(e.clientY-ly)*.22,-14,38);lx=e.clientX;ly=e.clientY});const lu=e=>{if(e.pointerId===lid){lid=null;G.view.drag=false;G.look.on=false;G.look.t=1.1}};cv.addEventListener('pointerup',lu);cv.addEventListener('pointercancel',lu);
  const KEY={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',KeyJ:'L',KeyK:'H',KeyL:'G',KeyI:'S',Space:'D'};
- addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'){const v=document.body.dataset.view;if(G.view.on)kclose();else if(v==='moves')scr('select');else if(v==='help'||v==='select')title();else pause(!G.paused);return}const k=KEY[e.code];if(!k||document.body.dataset.view!=='fight')return;e.preventDefault();'lrud'.includes(k)?G.key[k]=1:btn(k,1)});addEventListener('keyup',e=>{const k=KEY[e.code];if(!k)return;'lrud'.includes(k)?G.key[k]=0:btn(k,0)});addEventListener('blur',letGo);
+ addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Escape'){const v=document.body.dataset.view;if(G.view.on)kclose();else if(v==='moves')scr('select');else if(v==='help'||v==='rank'||v==='select')title();else pause(!G.paused);return}const k=KEY[e.code];if(!k||document.body.dataset.view!=='fight')return;e.preventDefault();'lrud'.includes(k)?G.key[k]=1:btn(k,1)});addEventListener('keyup',e=>{const k=KEY[e.code];if(!k)return;'lrud'.includes(k)?G.key[k]=0:btn(k,0)});addEventListener('blur',letGo);
  for(const ev of['touchstart','touchmove','contextmenu','gesturestart','dblclick'])for(const n of['ctl','cv'])$(n).addEventListener(ev,e=>e.preventDefault(),{passive:false});
  for(const id in CHARS){const b=document.createElement('button'),c=CHARS[id];if(c.of)continue;if(c.extra&&!$('exl')){const e=document.createElement('b'),r=document.createElement('div');e.id='exl';e.textContent='エクストラ';r.id='exr';$('picks').append(e,r)}b.id='pick-'+id;b.style.background=c.field;$(c.extra?'exr':'picks').append(b);b.onclick=()=>{const v=G[G.side];if(v!==id&&CHARS[v].of!==id)choose(id)}}
  $('pick-any').onclick=()=>{const l=Object.keys(CHARS).filter(k=>k!==G.me&&k!==G.foe);choose(l[Math.floor(Math.random()*l.length)])};
@@ -892,6 +919,10 @@ function letGo(){G.key={};G.stick=[0,0];const f=G.fs[0];if(f)f.in.s=f.in.g=f.in.
  for(const s of['me','foe'])$('side-'+s).onclick=()=>{G.side=s;pick()};
  document.querySelectorAll('#lv button').forEach((b,i)=>b.onclick=()=>{G.lv=i;pick();try{localStorage.setItem('dl-lv',i)}catch(e){}});
  $('go').onclick=()=>{watch(G.pw===1);begin()};$('hgo').onclick=()=>{Snd.start();select(0)};$('look').onclick=()=>{Snd.start();select(1)};$('kumi').onclick=()=>{Snd.start();select(2)};$('howto').onclick=()=>scr('help');$('hc').onclick=()=>scr('title');$('home-b').onclick=title;$('mv').onclick=moves;$('mvc').onclick=()=>scr('select');$('wv').onclick=()=>{G.wv=1-(G.wv||0);G.look.y=G.look.p=0;watch(1)};$('ws').onclick=()=>{G.ws=((G.ws||0)+1)%WS.length;watch(1)};$('wq').onclick=()=>select();
+ $('rank-b').onclick=ranking;$('rk-close').onclick=()=>scr('title');
+ document.querySelectorAll('#rk-lv button').forEach(b=>b.onclick=()=>rkShow(+b.dataset.lv));
+ $('rk-name').addEventListener('change',e=>rkSaveName(e.target.value.trim()));
+ $('rk-submit').onclick=async()=>{const o=REC[rkLv];if(!o)return;const nm=$('rk-name').value.trim();if(!nm){$('rk-msg').textContent='先に名前を入れてください。';$('rk-name').focus();return}rkSaveName(nm);$('rk-msg').textContent='登録しています';try{const d=await rkSubmit(rkLv,o.n,o.t,o.c||G.me,nm);await rkShow(rkLv);$('rk-msg').textContent=`登録しました。${LV[rkLv].name}ランキング ${d.rank}位です。`}catch(e){$('rk-msg').textContent='登録できませんでした。少し待ってからもう一度どうぞ。'}};
  $('next').onclick=()=>{const l=Object.keys(CHARS),t=()=>l.splice(Math.floor(Math.random()*l.length),1)[0],p=G.me,q=G.foe;do{l.length=0;l.push(...Object.keys(CHARS));G.me=t();G.foe=t()}while(G.me===p&&G.foe===q);begin()};$('again').onclick=begin;$('back').onclick=()=>select();$('quit').onclick=()=>{G.paused=false;if(Snd.ctx)Snd.ctx.resume();select()};$('res').onclick=()=>pause(false);$('pz').onclick=()=>pause(true);
  $('mute').onclick=()=>{Snd.mute(Snd.on);$('mute').textContent=Snd.on?'音を消す':'音を出す'};document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})}
 
