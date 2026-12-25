@@ -55,5 +55,13 @@ def celia(): # エクストラ：黒いドレス、紫の炎、黄緑の髪、�
     q=[('c_body','top',5200,None),('c_flame','tail',2600,None),('c_lace','tie',4600,None),('c_bow','sash',3200,None),('c_belt','sash',1400,None),('c_silver','shirt',99999,None),('c_jewel','tail',99999,None),('tr_slim','tr',2400,None),('head','skin',2600,None),('c_hair','hair',4600,None),('c_rib','boot',1500,None)]
     for s in 'LR':q+=[('s_pump'+s,'boot',900,None),('s_foot'+s,'tr',400,None),('c_strap'+s,'boot',99999,None)]
     return build(q+[('Lfist','skin',900,'haR'),('Ropen','skin',900,'haL'),('knife','blade',99999,'haR'),('grip','hilt',99999,'haR')])
-D=dict(bones=BN,J={k:[round(float(x),5) for x in v] for k,v in J.items()},pal=PAL,mesh=dict(parajei=fighter('hair_short','L'),kinabei=fighter('hair_short','R'),akau=fighter('hair_tail','R'),sai=officer(),ria=fighter('hair_long','R'),sarei=suit(0),sareiw=suit(1),ganari=ganari(),koto=koto(),satera=satera(),mio=mio(),celia=celia()))
+def saya(): # エクストラ：灰色のカーディガン、白いタートルネック、臙脂の長いスカート（布）、二つに結んだ黒髪
+    q=[('y_coat','top',5600,None),('y_rib','tie',4200,None),('y_btn','sash',99999,None),('y_knit','shirt',2600,None),('y_buck','tie',99999,None),('y_belt','sash',900,None),('tr_slim','tr',2400,None),('head','skin',2600,None),('y_hair','hair',4200,None),('y_tie','tail',1500,None)]
+    for s in 'LR':q+=[('y_shoe'+s,'boot',1300,None)]
+    return build(q+[('Lfist','skin',900,'haR'),('Rfist','skin',900,'haL')])
+def kakuya(): # エクストラ：矢絣の羽織、生成りの小袖と裳（布）、臙脂の帯、まっすぐな長い黒髪
+    q=[('h_ya','tie',99999,None),('h_ji','top',99999,None),('h_band','top',1600,None),('h_lin','cl',1600,None),('h_koso','cl',1800,None),('h_eri','tie',2200,None),('h_han','shirt',1800,None),('h_bare','skin',500,None),('h_obi','sash',1800,None),('h_cord','tail',99999,None),('tr_slim','cl',2000,None),('head','skin',2600,None),('h_hair','hair',4600,None)]
+    for s in 'LR':q+=[('h_tabi'+s,'shirt',900,None),('h_zori'+s,'boot',600,None),('h_hana'+s,'tail',99999,None)]
+    return build(q+[('Lfist','skin',900,'haR'),('Rfist','skin',900,'haL')])
+D=dict(bones=BN,J={k:[round(float(x),5) for x in v] for k,v in J.items()},pal=PAL,mesh=dict(parajei=fighter('hair_short','L'),kinabei=fighter('hair_short','R'),akau=fighter('hair_tail','R'),sai=officer(),ria=fighter('hair_long','R'),sarei=suit(0),sareiw=suit(1),ganari=ganari(),koto=koto(),satera=satera(),mio=mio(),celia=celia(),saya=saya(),kakuya=kakuya()))
 open(DIR+'../model.js','w').write('// 3Dモデル（暫定）。頂点・骨の重みをまとめたデータ\nwindow.MODEL='+json.dumps(D,separators=(',',':'))+';\n')

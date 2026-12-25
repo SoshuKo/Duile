@@ -348,6 +348,58 @@ FX=dict(up='#b3925f',low='#99774a',edge='#cbb083',tip='#bf9f6c',tipl='#8f6e43',c
 def fox1():
     k=K(381);F,F2='#b3925f','#957449';slit_blade(k,FX);guardA(k,F2,None);ring(k,F2)
     k.loft([(66,322,440,22),(78,309,454,30),(96,309,454,31),(112,326,437,29),(121,329,434,29)],F2,16,1);k.loft([(121,327,436,31),(132,328,435,31)],F,16,1);grid(k,[(132,330,432,31),(200,320,440,35),(300,316,443,36),(400,322,438,35),(476,331,428,31)],'#47484a','#393a3b');k.loft([(476,325,434,32),(492,323,436,32)],F,16,1);k.loft([(492,322,437,31),(504,312,448,26),(514,288,470,18),(520,270,488,14)],F2,16,1);return k
+# ---- ロント刀「桜月」。y=峰→刃
+MU=[(520,411),(640,421),(760,428),(880,432),(1000,434),(1120,431),(1240,425),(1360,418),(1470,410),(1560,404)];ED=[(520,480),(640,485),(760,490),(880,492),(1000,491),(1120,488),(1240,480),(1360,469),(1470,457),(1560,446)]
+def blade(k,up='#dba3ae',mid='#e6b6be',low='#f2d3d9',edge='#fbecef',ridge='#c98c9a'):
+    sh=lambda i:MU[i][1]+(ED[i][1]-MU[i][1])*.60;hm=lambda i:MU[i][1]+(ED[i][1]-MU[i][1])*.80;n=len(MU)
+    st=lambda a,b,za,zb,c:[(k.both([[MU[i][0],a(i),za],[MU[i+1][0],a(i+1),za],[MU[i][0],b(i),zb]],c,1),k.both([[MU[i][0],b(i),zb],[MU[i+1][0],a(i+1),za],[MU[i+1][0],b(i+1),zb]],c,1)) for i in range(n-1)]
+    m=lambda i:MU[i][1];e=lambda i:ED[i][1];q=lambda i:m(i)+4
+    st(m,q,3.4,5.2,ridge);st(q,sh,5.2,7.2,up);st(lambda i:sh(i),hm,7.2,4.2,mid);st(hm,e,4.2,.5,edge)
+    for i in range(n-1):k.add([[*MU[i],3.4],[*MU[i+1],3.4],[*MU[i],-3.4]],ridge,1);k.add([[*MU[i+1],3.4],[*MU[i+1],-3.4],[*MU[i],-3.4]],ridge,1)
+    T=(1646,394);a,b,c,d,f=(1560,404,3.4),(1560,408,5.2),(1560,sh(n-1),7.2),(1560,hm(n-1),4.2),(1560,446,.5);t=(*T,.5);g=(1608,425,.5);h=(1600,413,4.6) # 切っ先
+    for p,c2 in(((a,(*T,.5),b),ridge),((b,t,h),up),((b,h,c),up),((c,h,d),low),((h,t,g),edge),((d,h,g),edge),((d,g,f),edge)):k.both(list(p),c2,1)
+    k.add([[*a[:2],3.4],[*T,.5],[*a[:2],-3.4]],ridge,1)
+    # 刃の中ほどに、霞んだ紫の山並み
+    r=np.random.default_rng(12);x=575.;ys=lambda x:float(np.interp(x,[p[0] for p in MU],[sh(i) for i in range(n)]));yq=lambda x:float(np.interp(x,[p[0] for p in MU],[q(i) for i in range(n)]))
+    def pt(x,h):y0,y1=ys(x),yq(x);u=np.clip(h/(y0-y1),0,1);return[x,y0-(y0-y1)*u-.6,7.2-2.0*u+.55]
+    V=['#a98bb4','#8f73a3','#c4a9c9','#7f6696'];j=0
+    while x<1430:
+        w=r.uniform(24,46);amp=1-abs((x-1000)/470)**2.2;hh=r.uniform(11,26)*max(.25,amp);a_,b_,c_=pt(x,0),pt(x+w*r.uniform(.4,.6),hh),pt(x+w,0);m_=pt(x+w*.62,0)
+        k.both([a_,b_,m_],V[j%4],0);k.both([m_,b_,c_],V[(j+1)%4],0);s_=[(p[0]+(b_[0]-p[0])*.62,p[1]+(b_[1]-p[1])*.62,p[2]+(b_[2]-p[2])*.62+.35) for p in(a_,m_)];k.both([s_[0],[*b_[:2],b_[2]+.35],s_[1]],'#eadcf0',0);x+=w*r.uniform(.62,.95);j+=1
+def tsuka(k,core,wrap,fit,dk,x0=52,x1=452,hw=34):
+    cy=k.cy;k.loft([(x0,cy-hw,cy+hw,21),(250,cy-hw+3,cy+hw-3,19),(x1,cy-hw,cy+hw,21)],core,14,0)
+    for x in np.arange(x0+22,x1-26,25.5):k.strap(x,x+25.5,7.6,wrap,3.4,9);k.strap(x+25.5,x,7.6,wrap,4.6,9)
+    k.loft([(26,cy-hw+6,cy+hw-6,16),(32,cy-hw-1,cy+hw+1,23),(66,cy-hw-3,cy+hw+3,25),(74,cy-hw-1,cy+hw+1,23)],fit,14,1);k.disc(56,cy,24,9,dk,3,6,1)
+    k.loft([(x1-16,cy-hw-1,cy+hw+1,23),(x1+4,cy-hw-1,cy+hw+1,23)],fit,14,1)
+def habaki(k,c):
+    k.loft([(484,408,481,13),(518,410,481,11)],c,10,1,.6,nar=False)
+def sakura():
+    """いまの桜月。黒鉄の拵え"""
+    k=K(444,.96);blade(k);tsuka(k,'#4d352c','#262120','#5c5750','#45413c');habaki(k,'#6a655e')
+    I='#544f49'
+    for s in(-1,1):k.loft([(458,444+s*(78 if s<0 else 78)-2,444+s*78+2,3),(464,444+s*82-3,444+s*82+3,4),(482,444+s*82-3,444+s*82+3,4)],I,6,1,1,nar=False)
+    k.loft([(456,372,516,40),(462,366,522,48),(480,366,522,48),(486,372,516,40)],I,12,1,1.25,nar=False);k.loft([(487,392,496,30),(490,396,492,27)],'#6f6a62',12,1,1,nar=False)
+    k.disc(471,444,47,11,'#b79be6',7,8,0);k.disc(471,444,46,15,'#3d3935',2,10,1);return k
+def sakura2():
+    """カクヤが持っていたころの桜月。銀の丸い鍔に月の欠片"""
+    k=K(444,.96);blade(k);tsuka(k,'#cfc8bb','#1d1b1f','#a59f93','#7c766b');habaki(k,'#c9c2b4')
+    k.loft([(458,372,516,64),(463,366,522,70),(479,366,522,70),(484,372,516,64)],'#a8a297',18,1,1,nar=False);k.loft([(485,384,504,54),(488,388,500,50)],'#77716a',18,1,1,nar=False);k.loft([(452,384,504,54),(456,388,500,50)],'#77716a',18,1,1,nar=False)
+    k.disc(471,444,69,15,'#c3b1f2',9,8,0);k.disc(471,444,68,20,'#7d776f',2,12,1);return k
+def saya_(k,col,mouth,end,band=None):
+    """鞘。刀身と同じ反り"""
+    S=[(x,(a+b)/2-(b-a)/2-7,(a+b)/2+(b-a)/2+7,17) for (x,a),(_,b) in zip(MU,ED)];S[0]=(496,*S[0][1:]);S+=[(1640,392,452,15),(1668,396,446,13),(1676,404,438,9)]
+    k.loft(S,col,14,0,.8,nar=False);k.loft([(488,398,491,20),(494,396,493,22),(528,398,493,21)],mouth,14,1,.8,nar=False);k.loft([(1622,391,455,18),(1662,394,449,17),(1684,402,440,11)],end,14,1,.8,nar=False)
+    if band:k.loft([(640,411,497,21),(664,413,499,21)],band,12,0,.8,nar=False);k.loft([(676,414,500,21),(684,415,500,21)],band,12,0,.8,nar=False)
+    return k
+SW=[('sakura','桜月',sakura,'#f7b9c9'),('sakura2','桜月（カクヤ）',sakura2,'#d9c3ff'),('saya1',None,lambda:saya_(K(444),'#2c2528','#5c5750','#5c5750','#7e2b34'),None),('saya2',None,lambda:saya_(K(444),'#efe7da','#2b282b','#2b282b'),None)]
+def megane():
+    """細い縁の眼鏡（頭の骨からの位置）"""
+    from koto import tubes
+    Q=[];o=A([.005,1.50,0.])
+    for s in(-1,1):
+        c=A([.119,1.634,.034*s]);n=14;L=[c+A([-.006*abs(np.sin(a))*0-.010*(np.cos(a)*s>0)*abs(np.cos(a)),.0185*np.sin(a),.0255*np.cos(a)]) for a in np.arange(n+1)/n*2*np.pi];Q.append(L);Q.append([A([.109,1.640,.0595*s]),A([.098,1.643,.074*s]),A([.050,1.644,.088*s]),A([-.005,1.636,.093*s])])
+    Q.append([A([.119,1.638,-.0085]),A([.124,1.642,0]),A([.119,1.638,.0085])]);v,n,t=tubes(Q);v=A(v)
+    d=np.linalg.norm(n,axis=1,keepdims=True)+1e-9;v=v-n/d*.0036+n/d*.0021;return v-o,n/d,t
 LIST=[('t00','狐色のナイフ Takt00',fox0,.505,472,46,1350,'#e8bd74'),('t01','狐色のナイフ Takt01',fox1,.50,500,40,1315,'#e8bd74'),
  ('t02','Takt02+24',lambda:takt(0,0,0,NV,('#255a38','#0f2f1b','#b08a36','#48606b','#48606b','#173c25'),MC,'#a57c28'),.50,508,40,1315,'#7f7bc0'),('t03','Takt03',t03,.50,508,40,1315,'#ff6a58'),
  ('t04','Takt04',lambda:armor('#343a42','#5b5955','#4a4846','#262729','#b4b6ba','#a2a4a8','#bdb5aa',('#928e87','#3b3937','#aaa69f'),('#4b4a47','#3c3b39')),.51,498,28,1346,'#6c747f'),
@@ -355,8 +407,8 @@ LIST=[('t00','狐色のナイフ Takt00',fox0,.505,472,46,1350,'#e8bd74'),('t01'
  ('t06','Takt06',lambda:takt(0,0,0,NV,('#4c4d4f','#1a1a1b','#ffe91a','#6b7f92','#6b7f92','#2a2a2b'),MC,'#a57c28'),.50,508,40,1315,'#8c86ea'),
  ('shiro','純白のナイフ',white,.505,524,50,1340,'#ffffff'),('shinku','真紅のナイフ',crimson,.505,489,54,1339,'#e8382e'),('kuro','漆黒のナイフ',black,.505,500,44,1331,'#3a3a42'),('koto','コトのナイフ',koto,.45,398,76,963,'#dce8fa'),('ganari','ガナリのナイフ',ganari,.51,430,43,1334,'#b3a99d')]
 b64=lambda a,d:base64.b64encode(np.asarray(a).astype(d).tobytes()).decode()
-def pack(P,N,C,name,trail):
-    q=np.c_[np.round(P*5e4),np.round(N*127),C].astype(int);u,ix=np.unique(q,axis=0,return_inverse=True);assert len(u)<65536
+def pack(P,N,C,name,trail,S=5e4):
+    q=np.c_[np.round(P*S),np.round(N*127),C].astype(int);u,ix=np.unique(q,axis=0,return_inverse=True);assert len(u)<65536
     return dict(name=name,trail=trail,tip=round(float(P[:,1].max()),4),v=b64(u[:,:3],'<i2'),n=b64(u[:,3:6],'i1'),k=b64(u[:,6:],'u1'),t=b64(ix.reshape(-1),'<u2')),len(u)
 out={}
 if __name__=='__main__':
@@ -371,7 +423,14 @@ if __name__=='__main__':
         k=f();s=L/(x1-x0);T=A([t[0] for t in k.T]);P=np.stack([(T[...,1]-k.cy)*s,(T[...,0]-g0)*s+.052,T[...,2]*s],-1)
         N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(N,axis=1);ok=l>1e-11;P,N=P[ok],N[ok]/l[ok][:,None];C=A([[*t[1],255 if t[2] else 0] for t in k.T])[ok]
         out[n],nv=pack(P.reshape(-1,3),np.repeat(N,3,0),np.repeat(C,3,0),name,trail);print(n,'面',len(P),'点',nv,'切っ先 %.3f 幅 %.3f 厚み %.3f'%(P[...,1].max(),np.ptp(P[...,0]),np.ptp(P[...,2])))
+    own={}
+    for n,name,f,trail in SW:
+        k=f();s=.94/1618;T=A([t[0] for t in k.T]);P=np.stack([(T[...,1]-k.cy)*s,(T[...,0]-452)*s+.052,T[...,2]*s],-1);N=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);l=np.linalg.norm(N,axis=1);ok=l>1e-11;P,N=P[ok],N[ok]/l[ok][:,None]
+        C=A([[*t[1],255 if t[2] else 0] for t in k.T])[ok];r,nv=pack(P.reshape(-1,3),np.repeat(N,3,0),np.repeat(C,3,0),name,trail,3.5e4);r['s']=7e4;print(n,'面',len(P),'点',nv,'切っ先',r['tip'])
+        if name:out[n]={**r,'fix':1}
+        else:own[n]={q:r[q] for q in'vnkts'}
+    v,nn,tt=megane();own['megane']=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),6),'u1'),t=b64(tt.reshape(-1),'<u2'))
     from extra import die
     p,n_,c_=die();q=np.c_[np.round(p*1e4),np.round(n_*127),c_].astype(int);u,ix=np.unique(q,axis=0,return_inverse=True)
-    props='window.PROPS='+json.dumps(dict(die=dict(v=b64(u[:,:3],'<i2'),n=b64(u[:,3:6],'i1'),k=b64(u[:,6:],'u1'),t=b64(ix.reshape(-1),'<u2')),gun=gun7l()),separators=(',',':'))+';\n' # 賽子（一辺 .2 として格納）
+    props='window.PROPS='+json.dumps(dict(die=dict(v=b64(u[:,:3],'<i2'),n=b64(u[:,3:6],'i1'),k=b64(u[:,6:],'u1'),t=b64(ix.reshape(-1),'<u2')),gun=gun7l(),**own),separators=(',',':'))+';\n' # 賽子（一辺 .2 として格納）
     open(DIR+'../knives.js','w').write('// ナイフの3Dモデル（knives.py で組み立て）。v 位置 n 向き k 色と金属 t 面\nwindow.KNIVES='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'+props)
