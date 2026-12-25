@@ -1107,7 +1107,7 @@ function letGo(){G.key={};G.stick=[0,0];const f=G.fs[G.local];if(f)f.in.s=f.in.g
  $('mute').onclick=()=>{Snd.mute(Snd.on);$('mute').textContent=Snd.on?'音を消す':'音を出す'};document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})}
 
 // ===== カメラ =====
-function camera(dt){let[a,b]=G.fs;cv=G.R.cv,as=cv.width/cv.height,tall=as<1,low=!tall&&cv.clientHeight<=560;G.shake*=Math.exp(-dt*9);const s=G.shake,q=G.t*60;
+function camera(dt){let[a,b]=G.fs;const cv=G.R.cv,as=cv.width/cv.height,tall=as<1,low=!tall&&cv.clientHeight<=560;G.shake*=Math.exp(-dt*9);const s=G.shake,q=G.t*60;
  if(G.mode==='title'){const H=cv.clientHeight,W=cv.clientWidth,hm=document.body.dataset.view==='title',pn=$(hm?'home':'menu').getBoundingClientRect(),hd=$(hm?'ttl':'bar').getBoundingClientRect();if(pn.height)G.fr={mt:tall?pn.top:H,wd:tall?1:pn.left/W,top:hd.bottom};const{mt,wd,top}=G.fr||{mt:H*.7,wd:1,top:H*.2},mid=(top+mt)/2,fov=tall?40:30,tn=Math.tan(fov*D/2),dist=Math.max(3.7/2/(tn*as*wd),1.98*H/Math.max(90,mt-top-(hm?12:4))/(2*tn)),az=(tall?6:4)+Math.sin(G.t*.35)*10,el=tall?6:5;return{eye:[dist*Math.cos(el*D)*Math.sin(az*D),.92+dist*Math.sin(el*D),dist*Math.cos(el*D)*Math.cos(az*D)],tgt:[0,.92,0],fov,oy:1-2*mid/H,ox:wd-1}}
  if(G.watch&&!G.wv){ // 観戦：二人を横から。離れるほど斜めに回りこんで、両方を画面に収める
   const L=G.look,d=distance(a,b),to=bearing(a,b),fov=tall?50:36,tn=Math.tan(fov*D/2)*Math.min(as,1.9),far=tall?7.4:7.8,ko=G.mode==='ko'&&!G.timeup,sn=clamp((2*far*tn-1.9)/Math.max(d,.1),.42,1),an=Math.asin(sn)/D;let c=G.wc;if(!c)c=G.wc={x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:to-an-26,d:far+1.2,el:20};

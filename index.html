@@ -202,5 +202,5 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 <script>
 // 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
 addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
-</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=66d00a6f"></script><script src="render.js?v=76d414f2"></script><script src="game.js?v=4447de72"></script>
+</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=66d00a6f"></script><script src="render.js?v=76d414f2"></script><script src="game.js?v=45b4cf22"></script>
 </body></html>
