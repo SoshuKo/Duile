@@ -71,5 +71,8 @@ def satsuki(): # エクストラ：桜色の矢絣の着物、臙脂の帯、白
     q=[('t_ya','tie',99999,None),('t_ji','top',99999,None),('h_lin','shirt',1600,None),('t_eri','top',2200,None),('t_han','shirt',1600,None),('h_bare','skin',500,None),('t_obi','sash',1600,None),('t_band','shirt',1800,None),('tr_slim','cl',2000,None),('head','skin',2600,None),('t_hair','hair',4400,None),('t_bow','tail',1100,None)]
     for s in 'LR':q+=[('h_tabi'+s,'shirt',900,None),('h_zori'+s,'boot',600,None),('h_hana'+s,'tail',99999,None)]
     return build(q+[('Lfist','skin',900,'haR'),('Rfist','skin',900,'haL')])
-D=dict(bones=BN,J={k:[round(float(x),5) for x in v] for k,v in J.items()},pal=PAL,mesh=dict(parajei=fighter('hair_short','L'),kinabei=fighter('hair_short','R'),akau=fighter('hair_tail','R'),sai=officer(),ria=fighter('hair_long','R'),sarei=suit(0),sareiw=suit(1),ganari=ganari(),koto=koto(),satera=satera(),mio=mio(),celia=celia(),saya=saya(),kakuya=kakuya(),fumi=fumi(),satsuki=satsuki()))
-open(DIR+'../model.js','w').write('// 3Dモデル（暫定）。頂点・骨の重みをまとめたデータ\nwindow.MODEL='+json.dumps(D,separators=(',',':'))+';\n')
+def mob(): # 組み手の相手。どの部分も似た色にして、ひと目で人形だとわかるようにする
+    return build([('q_suit','top',3400,None),('tr_slim','tr',2200,None),('bootL','boot',700,None),('bootR','boot',700,None),('q_head','skin',1500,None),('q_ring','sash',2200,None),('q_belt','sash',700,None),('q_bib','shirt',900,None),('Lfist','skin',800,'haR'),('Ropen','skin',800,'haL'),('knife','blade',99999,'haR'),('grip','hilt',99999,'haR')])
+if __name__=='__main__':
+    D=dict(bones=BN,J={k:[round(float(x),5) for x in v] for k,v in J.items()},pal=PAL,mesh=dict(parajei=fighter('hair_short','L'),kinabei=fighter('hair_short','R'),akau=fighter('hair_tail','R'),sai=officer(),ria=fighter('hair_long','R'),sarei=suit(0),sareiw=suit(1),ganari=ganari(),koto=koto(),satera=satera(),mio=mio(),celia=celia(),saya=saya(),kakuya=kakuya(),fumi=fumi(),satsuki=satsuki(),mob=mob()))
+    open(DIR+'../model.js','w').write('// 3Dモデル（暫定）。頂点・骨の重みをまとめたデータ\nwindow.MODEL='+json.dumps(D,separators=(',',':'))+';\n')

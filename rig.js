@@ -79,7 +79,8 @@ class Cloth{
  edge(col,wd){const{nx,ny}=this,e=[];for(let y=0;y<ny;y++)e.push([y*nx,y*nx+1]);for(let u=1;u<nx-1;u++)e.push([(ny-1)*nx+u,(ny-2)*nx+u]);for(let y=ny-1;y>=0;y--)e.push([y*nx+nx-1,y*nx+nx-2]);const m=e.length,t=[];for(let i=0;i<m-1;i++)t.push(i,i+1,i+m,i+1,i+m+1,i+m);this.trim={e,wd,nx:m,ny:2,t,col,x:new Float32Array(m*6),n:new Float32Array(m*6)};return this}}
 function panel(L,a0,a1,nx,ny,col,rx=.142,rz=.17,fl=.22,y0=1.01){const pts=[],dirs=[];for(let i=0;i<nx;i++){const a=(a0+(a1-a0)*i/(nx-1))*D;pts.push([Math.cos(a)*rx,y0-J.pelvis[1],Math.sin(a)*rz]);dirs.push(nz([Math.cos(a),-1/fl,Math.sin(a)]))}let w=0;for(let i=1;i<nx;i++)w+=len(sub(pts[i],pts[i-1]));w/=nx-1;return new Cloth('pelvis',pts,dirs,ny,Array.from({length:ny},(_,i)=>w*(1+fl*1.9*i*L/(ny-1)/.45)),L,col)}
 function strip(off,dir,w,L,ny,col,bone='pelvis'){const o=sub(off,J[bone]);return new Cloth(bone,[[o[0],o[1],o[2]-w/2],[o[0],o[1],o[2]+w/2]],[nz(dir),nz(dir)],ny,Array(ny).fill(w),L,col)}
-const robe=pony=>[panel(.44,-82,82,9,6,'cl'),panel(.44,98,262,9,6,'cl'),strip([-.1,1.03,-.12],[-.4,-1,0],.055,.55,8,'tail'),strip([-.1,1.03,-.07],[-.5,-1,.2],.05,.44,7,'tail'),...(pony?[strip([-.135,1.70,0],[-1,-.5,0],.06,.38,8,'hair','head')]:[])];
+const low=c=>{c.k=c.pts.map(()=>1);c.max=-.015;return c}; // 帯より上へはめくれない
+const robe=pony=>[low(panel(.44,-82,82,9,6,'cl')),low(panel(.44,98,262,9,6,'cl')),strip([-.1,1.03,-.12],[-.4,-1,0],.055,.55,8,'tail'),strip([-.1,1.03,-.07],[-.5,-1,.2],.05,.44,7,'tail'),...(pony?[strip([-.135,1.70,0],[-1,-.5,0],.06,.38,8,'hair','head')]:[])];
 
 const hem=()=>[panel(.15,14,346,18,4,'cl',.134,.160,.06,.965)];
 /** コト：前の短い白いひだスカート、紺の長い裾（金の縁）、波うつ髪 */

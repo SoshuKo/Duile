@@ -455,6 +455,11 @@ if __name__=='__main__':
         if name:out[n]={**r,'fix':1}
         else:own[n]={q:r[q] for q in'vnkts'}
     v,nn,tt=eyes4();own['eyes4']=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),6),'u1'),t=b64(tt.reshape(-1),'<u2'))
+    from mob import num
+    for i in range(1,11):v,nn,tt=num(i);own['num%d'%i]=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),5),'u1'),t=b64(tt.reshape(-1),'<u2'))
+    from export import red
+    for n_,q_,m_,ci in(('kasa','q_kasa',2400,11),('crest','q_crest',1300,9)):
+        v,nn,tt,_=red(M[q_],m_);own[n_]=dict(v=b64(np.round((v-A([.005,1.50,0.]))*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),ci),'u1'),t=b64(tt.reshape(-1),'<u2'))
     v,nn,tt=megane();own['megane']=dict(v=b64(np.round(v*5e4),'<i2'),n=b64(np.round(nn*127),'i1'),c=b64(np.full(len(v),6),'u1'),t=b64(tt.reshape(-1),'<u2'))
     from extra import die
     p,n_,c_=die();q=np.c_[np.round(p*1e4),np.round(n_*127),c_].astype(int);u,ix=np.unique(q,axis=0,return_inverse=True)
