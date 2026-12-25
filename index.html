@@ -134,10 +134,11 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 .rk-name{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;font-weight:900;white-space:nowrap}
 .rk-name input,.pan input{flex:1;min-width:0;height:48px;padding:0 12px;border:2px solid var(--paper);background:none;color:var(--paper);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .rk-name input::placeholder,.pan input::placeholder{color:#f0e9da88}
-#rank #rk-submit{background:var(--red);color:var(--paper)}#rank button[hidden]{display:none}
+#rank #rk-submit{background:var(--red);color:var(--paper);font-size:clamp(14px,4.2vw,18px);padding:0 4px}#rank button[hidden]{display:none}
 .pan input{width:100%;margin-top:12px;text-align:center}.pan #rs-rank{margin:12px 0 0;font-weight:900}.pan #rs-rank:empty{display:none}#rk-reg[hidden]{display:none}
 /* オンライン対戦：構え選びの下に名前と入口、部屋の画面は3Dの下に重ねる */
-#rank #rk-lv{grid-template-columns:repeat(4,minmax(0,1fr))}#on-rooms button[hidden],input[hidden]{display:none}
+#rank #rk-lv{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(orientation:landscape) and (max-height:560px){#rank>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;column-gap:18px;align-content:start}#rank>div>*{grid-column:1}#rank>div>.sc{grid-column:2;grid-row:1/-1;min-height:0}#rank h2.big{font-size:24px;margin:0 0 8px}#rank .kt{margin-bottom:8px}#rank .kt button{height:38px}#rank .rk-name{margin-top:0}#rank .rk-name input{height:42px}#rank>div>button{height:42px;margin-top:8px}#rank #rk-submit{font-size:13px;padding:0 4px}#rank #rk-close{grid-row:-2}}#on-rooms button[hidden],input[hidden]{display:none}
 #kc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#kc[hidden]{display:none}#kc>div{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--paper)}#kc button{height:40px;font-size:13px;padding:0 2px;white-space:nowrap;letter-spacing:-.02em}#kc [aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:900}
 #mate{position:absolute;right:62px;top:calc(100% + 4px);width:min(34vw,170px);text-align:right;font-size:11.5px;line-height:1.3}#mate[hidden]{display:none}@media(orientation:landscape){#mate{top:58px}}#mate div{height:5px;background:rgba(37,41,36,.28);margin-top:2px}#mate b{display:block;height:100%;background:var(--ink);transform-origin:100% 50%}
 #time.hot{color:#b3261a}#nm1.noise{font-family:inherit;text-shadow:1.5px 0 0 rgba(224,134,42,.75),-1.5px 0 0 rgba(37,41,36,.35)}
@@ -183,11 +184,12 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <div class="sheet" data-only="moves" id="moves"><div><h2 class="big" id="mvn"></h2><div class="sc"><p id="mvt"></p><dl id="mvl"></dl><div id="mv2"></div></div><button id="mvc">閉じる</button></div></div>
 <div class="sheet" data-only="help" id="help"><div><h2 class="big">遊び方</h2><div class="sc"><p>相手の体力を先に0にすると一本。二本取ると勝ちです。左の丸いスティックで動き、右のボタンで戦います。</p>
 <dl><dt>弱</dt><dd>速い攻撃。続けて押すと連撃になる</dd><dt>強</dt><dd>遅いが重い攻撃。守りを崩しやすい</dd><dt>守</dt><dd>押しているあいだ、正面の攻撃を防ぐ</dd><dt>避</dt><dd>スティックを倒した方へかわす<small>続けて使うと、かわせる時間が短くなる</small></dd><dt class="k">技</dt><dd>構えごとに違う特別な技。右上の黒いボタン</dd></dl>
-<h3>10人組み手</h3><p>一人で十人と続けて戦います。体力は次の相手へ持ち越し、一人倒すたびに少し戻ります。五人目は師範代、十人目は師範です。難しさごとに記録が残り、名前を入れてランキングにも載せられます。</p><p>相手は「教導親衛隊」にも替えられます。拳銃や小銃は、赤い線が出たあとに撃ってきます。横へ避けるか、正面で守ってください。七人目と八人目は同時に来ます。スティックを倒した方の相手を狙います。床に出る橙の帯は、光が来る場所です。こちらの記録は端末にだけ残ります。</p><p>「CPUに任せる」を選ぶと、CPUの組み手を観られます。倒れてもその場で復活し、十人目まで続けます。記録には残りません。</p>
+<h3>10人組み手</h3><p>一人で十人と続けて戦います。体力は次の相手へ持ち越し、一人倒すたびに少し戻ります。五人目は師範代、十人目は師範です。難しさごとに記録が残り、名前を入れてランキングにも載せられます。</p><p>相手は「教導親衛隊」にも替えられます。拳銃や小銃は、赤い線が出たあとに撃ってきます。横へ避けるか、正面で守ってください。七人目と八人目は同時に来ます。スティックを倒した方の相手を狙います。床に出る橙の帯は、光が来る場所です。記録とランキングは、組み手選手とは別に分かれています。</p><p>「CPUに任せる」を選ぶと、CPUの組み手を観られます。倒れてもその場で復活し、十人目まで続けます。記録には残りません。</p>
 <h3>オンライン対戦</h3><p>構えとナイフを選んで、部屋を作って待つか、開いている部屋に入って対戦します。パスワード付きの部屋は、4桁の数字を知っている人だけが入れます。二本取ると勝ちで、終わったら再戦も申し込めます。</p>
 <h3>こつ</h3><p>守り続けると体勢が崩れ、大きな隙ができます。体力の下の細い線が赤くなったら、避けて離れてください。<br>相手の横や背中に回ると、守られずに斬れます。<br>画面をなぞると、まわりを見渡せます。</p>
 <div class="pc"><h3>キーボード</h3><p>移動 W A S D　弱 J　強 K　守 L　技 I　避 Space　休止 Esc</p></div></div><button id="hc">閉じる</button></div></div>
 <div class="sheet" data-only="rank" id="rank"><div><h2 class="big">10人組み手 ランキング</h2>
+<div class="kt" id="rk-c"><button>組み手選手</button><button>教導親衛隊</button></div>
 <div class="kt" id="rk-lv"><button data-lv="1">初級</button><button data-lv="2">中級</button><button data-lv="3">上級</button><button data-lv="4">達人</button></div>
 <div class="sc"><ol id="rk-list"></ol><p id="rk-msg" role="status"></p></div>
 <label class="rk-name">名前<input id="rk-name" maxlength="12" placeholder="ランキングに載る名前" autocomplete="nickname"></label>
@@ -207,5 +209,5 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <script>
 // 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
 addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
-</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=25c0e5ab"></script><script src="game.js?v=de6540b4"></script><script src="guard.js?v=e71fbf6c"></script>
+</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=25c0e5ab"></script><script src="game.js?v=defedd05"></script><script src="guard.js?v=e71fbf6c"></script>
 </body></html>
