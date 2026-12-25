@@ -86,7 +86,7 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 #home{position:absolute;left:0;right:0;bottom:0;padding:0 20px max(16px,env(safe-area-inset-bottom))}#home>div{max-width:440px;margin:auto}
 #home button{display:block;width:100%;height:56px;background:var(--ink);color:var(--paper);font-weight:900;font-size:19px}#home #hgo{height:68px;background:var(--red);font-size:25px}
 #home .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cr{margin:14px 0 0;font-size:13px;text-align:center;line-height:1.4}
-#load{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-size:17px;font-weight:900}
+#rl{position:absolute;left:50%;bottom:calc(22% - 72px);transform:translateX(-50%);width:200px;height:56px;background:var(--ink);color:var(--paper);font-weight:900;font-size:18px}body:not([data-view=load]) #rl{display:none}#load{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-size:17px;font-weight:900}
 /* 構え選び */
 #bar{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none}#bar>div{display:grid;grid-template-columns:76px 1fr 76px;align-items:center}
 #bar h2{font-size:25px;text-align:center;white-space:nowrap}#bar button{pointer-events:auto;height:44px;background:var(--ink);color:var(--paper);font-weight:900;font-size:15px}
@@ -145,5 +145,8 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 <div class="pan" data-only="pause" id="pausep"><div><div class="big">休止</div><button id="res">続ける</button><button id="mute" class="s">音を消す</button><button id="quit" class="s">構えを選び直す</button></div></div>
 <div class="pan" data-only="result" id="result"><div><div id="ra"></div><div class="big" id="rt"></div><p id="rs"></p><button id="next" hidden>別の二人を観る</button><button id="again">もう一度</button><button id="back" class="s">構えを選び直す</button></div></div>
 <div id="err" hidden>この端末のブラウザでは3D表示（WebGL2）が使えないようです。OSやブラウザを新しくすると動くことがあります。</div>
-<script src="model.js"></script><script src="knives.js"></script><script src="rig.js"></script><script src="render.js"></script><script src="game.js"></script>
+<script>
+// 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
+addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
+</script><script src="model.js?v=563a3b95"></script><script src="knives.js?v=dc3cf63b"></script><script src="rig.js?v=7334de72"></script><script src="render.js?v=aec31bc8"></script><script src="game.js?v=5db409e4"></script>
 </body></html>
