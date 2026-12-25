@@ -37,7 +37,7 @@ python3 -m http.server 8000
 | `render.js` | WebGL2 の描画 |
 | `model.js` | キャラクターの3Dモデル（自動生成） |
 | `knives.js` | ナイフ・銃・賽子の3Dモデル（自動生成） |
-| `snd/` | 効果音と読み上げ |
+| `snd/` | 曲、効果音、読み上げ |
 | `tools/` | 3Dモデルを作るスクリプト |
 
 ## 3Dモデルを作り直す
@@ -52,4 +52,4 @@ pip install numpy scipy scikit-image shapely fast-simplification
 ## 音
 
 - 読み上げ：VOICEVOX：青山龍星
-- 曲：チルな日常（このリポジトリには含めていません。`snd/bgm.mp3` に置くと流れます。無くても遊べます）
+- 曲：チルな日常
