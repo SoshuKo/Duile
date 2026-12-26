@@ -2,7 +2,7 @@
 'use strict';
 /* ===== 3Dモデル（組み手で選んだときだけ読み込む） ===== */
 const GD={ready:false,p:null};
-function guardLoad(){return GD.p||(GD.p=new Promise((ok,ng)=>{const s=document.createElement('script');s.src=document.querySelector('meta[name=model2]').content;s.onload=ok;s.onerror=()=>{GD.p=null;s.remove();ng(new Error('model2'))};document.head.append(s)}).then(()=>{const R=G.R,m=window.MODEL2;for(const k in m.mesh)R.mesh[k]=R.load(m.mesh[k]);for(const k in m.props)R.kn[k]=R.knife(m.props[k]);for(const k in m.knives){Object.defineProperty(KNIVES,k,{value:m.knives[k],enumerable:false});R.kn[k]=R.knife(m.knives[k])}window.MODEL2=null;GD.ready=true}))}
+function guardLoad(){return GD.p||(GD.p=new Promise((ok,ng)=>{const s=document.createElement('script');s.src=document.querySelector('meta[name=model2]').content;s.onload=ok;s.onerror=()=>{GD.p=null;s.remove();ng(new Error('model2'))};document.head.append(s)}).then(()=>{const m=window.MODEL2;for(const k in m.knives)Object.defineProperty(KNIVES,k,{value:m.knives[k],enumerable:false});const put=R=>{for(const k in m.mesh)R.mesh[k]=R.load(m.mesh[k]);for(const q of[m.props,m.knives])for(const k in q)R.kn[k]=R.knife(q[k])};G.R.more=put;if(!G.R.gone)put(G.R);window.MODEL2=null;GD.ready=true}))}
 
 /* ===== 布 ===== */
 {const tri=(c,col,L)=>{const n=5;for(const T of L){const uv=[],t=[],ix={};for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){ix[i+'_'+j]=uv.length;const a=(n-i-j)/n,b=i/n,d=j/n;uv.push([(T[0][0]*a+T[1][0]*b+T[2][0]*d)*(c.nx-1),T[0][1]*a+T[1][1]*b+T[2][1]*d])}for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){t.push(ix[i+'_'+j],ix[i+1+'_'+j],ix[i+'_'+(j+1)]);if(j<n-i-1)t.push(ix[i+1+'_'+j],ix[i+1+'_'+(j+1)],ix[i+'_'+(j+1)])}(c.dec=c.dec||[]).push(decal(col,.0085,uv,t))}return c};

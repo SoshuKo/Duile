@@ -169,7 +169,8 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 @media(orientation:portrait) and (max-height:600px){#rpan{height:58%}}
 @media(orientation:landscape) and (max-height:560px){#menu.on #on-go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px;align-items:center}#on-go .b2{margin:0;gap:8px}#on-go .b2 button{height:42px;font-size:15px}#on-go input{height:42px}#on-note{grid-column:1/-1;margin:0}}
 #net-wait{position:absolute;left:50%;top:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 16px;font-weight:900;font-size:15px;pointer-events:none;z-index:5}
-#net-wait[hidden]{display:none}
+#net-wait[hidden],#gl-wait[hidden]{display:none}
+#gl-wait{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:max-content;max-width:84%;background:var(--ink);color:var(--paper);padding:10px 18px;font-weight:900;font-size:16px;text-align:center;pointer-events:none;z-index:6}
 #err{position:absolute;inset:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;padding:24px;text-align:center}#err[hidden]{display:none}
 </style>
 <div id="ttl" data-only="load title"><h1>デューレイ</h1><p>ナイフで斬り合う、一対一の三本勝負</p></div>
@@ -203,6 +204,7 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <div id="rp-wait"><p class="big dot">相手を待っています</p><p id="on-wait-msg" role="status"></p><div id="w-pass" hidden>パスワード<b></b></div><button id="on-cancel" class="line">部屋を出る</button></div></div>
 <div id="vsc" aria-hidden="true" hidden><div></div><div></div></div>
 <div id="net-wait" hidden>通信待ち…</div>
+<div id="gl-wait" role="status" hidden></div>
 <h2 id="kname" class="big" data-only="knife"></h2>
 <div id="kpan" data-only="knife"><div><div class="kt"><button id="kt-me">自分のナイフ</button><button id="kt-foe">相手のナイフ</button></div><div id="klist"></div><button id="kok">これにする</button></div></div>
 <div class="pan" data-only="pause" id="pausep"><div><div class="big">休止</div><button id="res">続ける</button><button id="mute" class="s">音を消す</button><button id="quit" class="s">構えを選び直す</button></div></div>
@@ -212,5 +214,5 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <script>
 // 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
 addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
-</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=25c0e5ab"></script><script src="game.js?v=4a2e6a65"></script><script src="guard.js?v=e71fbf6c"></script>
+</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=190ac61a"></script><script src="game.js?v=a18185ca"></script><script src="guard.js?v=73c6273b"></script>
 </body></html>
