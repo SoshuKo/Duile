@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [data-only]{display:none}
-body[data-view=load] [data-only~=load],body[data-view=title] [data-only~=title],body[data-view=select] [data-only~=select],body[data-view=moves] [data-only~=moves],body[data-view=help] [data-only~=help],body[data-view=fight] [data-only~=fight],body[data-view=pause] [data-only~=pause],body[data-view=result] [data-only~=result],body[data-view=knife] [data-only~=knife],body[data-view=rank] [data-only~=rank],body[data-view=rooms] [data-only~=rooms]{display:block}
+body[data-view=load] [data-only~=load],body[data-view=title] [data-only~=title],body[data-view=select] [data-only~=select],body[data-view=moves] [data-only~=moves],body[data-view=help] [data-only~=help],body[data-view=fight] [data-only~=fight],body[data-view=pause] [data-only~=pause],body[data-view=fall] [data-only~=fall],body[data-view=result] [data-only~=result],body[data-view=knife] [data-only~=knife],body[data-view=rank] [data-only~=rank],body[data-view=rooms] [data-only~=rooms]{display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #menu,.pan,#kpan{opacity:.999}
 </style><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png?v=44324b79"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=f8f28505"></head><body data-view="load">
@@ -125,7 +125,9 @@ body[data-watch] #ctl,body:not([data-watch]) #wbar{display:none!important}
 .pan{position:absolute;left:0;right:0;top:0;bottom:0;padding:16px}
 .pan>div{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 32px));background:var(--ink);color:var(--paper);padding:26px 22px;text-align:center}
 .pan .big{font-size:58px}.pan p{margin:10px 0 18px}.pan button{display:block;width:100%;margin-top:10px}.pan button.s{background:none;border:2px solid var(--paper);font-size:16px}
-#ra img{max-width:100%;max-height:40vh}#result>div{top:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+#ra img{max-width:100%;max-height:40vh}#result>div,#fallp>div{top:auto;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+#fallp p{margin:8px 0 0}#fallp #fn{font-size:14px;line-height:1.6;margin-bottom:16px}
+@media(orientation:landscape) and (max-height:560px){#result>div,#fallp>div{width:min(560px,calc(100% - 32px));bottom:max(12px,env(safe-area-inset-bottom));padding:14px 22px;max-height:calc(100% - 24px);overflow-y:auto}#result .big,#fallp .big{font-size:34px}#result p{margin:4px 0 8px}#result button,#fallp button{height:42px;margin-top:6px}#result input{height:42px;margin-top:4px}#result>div,#fallp>div{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}#result>div>*,#fallp>div>*{grid-column:1/-1}#result>div>#again,#fallp>div>#rise{grid-column:1}#result>div>#back,#fallp>div>#fend{grid-column:2}#fallp #fn{margin-bottom:6px}}
 /* ランキング */
 #rank .kt{margin-bottom:12px}#rank .kt button{margin-top:0;height:44px;background:none;color:var(--paper)}#rank .kt [aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #rk-list{list-style:none;margin:0;padding:0}#rk-list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 4px;border-bottom:1px solid #f0e9da33;font-size:16px}
@@ -184,7 +186,7 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <div class="sheet" data-only="moves" id="moves"><div><h2 class="big" id="mvn"></h2><div class="sc"><p id="mvt"></p><dl id="mvl"></dl><div id="mv2"></div></div><button id="mvc">閉じる</button></div></div>
 <div class="sheet" data-only="help" id="help"><div><h2 class="big">遊び方</h2><div class="sc"><p>相手の体力を先に0にすると一本。二本取ると勝ちです。左の丸いスティックで動き、右のボタンで戦います。</p>
 <dl><dt>弱</dt><dd>速い攻撃。続けて押すと連撃になる</dd><dt>強</dt><dd>遅いが重い攻撃。守りを崩しやすい</dd><dt>守</dt><dd>押しているあいだ、正面の攻撃を防ぐ</dd><dt>避</dt><dd>スティックを倒した方へかわす<small>続けて使うと、かわせる時間が短くなる</small></dd><dt class="k">技</dt><dd>構えごとに違う特別な技。右上の黒いボタン</dd></dl>
-<h3>10人組み手</h3><p>一人で十人と続けて戦います。体力は次の相手へ持ち越し、一人倒すたびに少し戻ります。五人目は師範代、十人目は師範です。難しさごとに記録が残り、名前を入れてランキングにも載せられます。</p><p>相手は「教導親衛隊」にも替えられます。拳銃や小銃は、赤い線が出たあとに撃ってきます。横へ避けるか、正面で守ってください。七人目と八人目は同時に来ます。スティックを倒した方の相手を狙います。床に出る橙の帯は、光が来る場所です。記録とランキングは、組み手選手とは別に分かれています。</p><p>「CPUに任せる」を選ぶと、CPUの組み手を観られます。倒れてもその場で復活し、十人目まで続けます。記録には残りません。</p>
+<h3>10人組み手</h3><p>一人で十人と続けて戦います。体力は次の相手へ持ち越し、一人倒すたびに少し戻ります。五人目は師範代、十人目は師範です。難しさごとに記録が残り、名前を入れてランキングにも載せられます。</p><p>倒れたときは、その場で復活して続けるか、やめるかを選べます。成績になるのは最初に倒れたところまでで、復活したあとの分は結果にもランキングにも入りません。</p><p>相手は「教導親衛隊」にも替えられます。拳銃や小銃は、赤い線が出たあとに撃ってきます。横へ避けるか、正面で守ってください。七人目と八人目は同時に来ます。スティックを倒した方の相手を狙います。床に出る橙の帯は、光が来る場所です。記録とランキングは、組み手選手とは別に分かれています。</p><p>「CPUに任せる」を選ぶと、CPUの組み手を観られます。倒れてもその場で復活し、十人目まで続けます。記録には残りません。</p>
 <h3>オンライン対戦</h3><p>構えとナイフを選んで、部屋を作って待つか、開いている部屋に入って対戦します。パスワード付きの部屋は、4桁の数字を知っている人だけが入れます。二本取ると勝ちで、終わったら再戦も申し込めます。</p>
 <h3>こつ</h3><p>守り続けると体勢が崩れ、大きな隙ができます。体力の下の細い線が赤くなったら、避けて離れてください。<br>相手の横や背中に回ると、守られずに斬れます。<br>画面をなぞると、まわりを見渡せます。</p>
 <div class="pc"><h3>キーボード</h3><p>移動 W A S D　弱 J　強 K　守 L　技 I　避 Space　休止 Esc</p></div></div><button id="hc">閉じる</button></div></div>
@@ -204,10 +206,11 @@ body[data-view=rooms] #pick-any{visibility:hidden}
 <h2 id="kname" class="big" data-only="knife"></h2>
 <div id="kpan" data-only="knife"><div><div class="kt"><button id="kt-me">自分のナイフ</button><button id="kt-foe">相手のナイフ</button></div><div id="klist"></div><button id="kok">これにする</button></div></div>
 <div class="pan" data-only="pause" id="pausep"><div><div class="big">休止</div><button id="res">続ける</button><button id="mute" class="s">音を消す</button><button id="quit" class="s">構えを選び直す</button></div></div>
+<div class="pan" data-only="fall" id="fallp"><div role="dialog" aria-labelledby="ft"><div class="big" id="ft"></div><p id="fs"></p><p id="fn"></p><button id="rise">復活する</button><button id="fend" class="s">やめる</button></div></div>
 <div class="pan" data-only="result" id="result"><div><div id="ra"></div><div class="big" id="rt"></div><p id="rs"></p><div id="rk-reg" hidden><input id="rs-name" maxlength="12" placeholder="名前（12文字まで）" autocomplete="nickname"><button id="rs-submit">ランキングに登録</button></div><p id="rs-rank" role="status"></p><button id="next" hidden>別の二人を観る</button><button id="again">もう一度</button><button id="back" class="s">構えを選び直す</button></div></div>
 <div id="err" hidden>この端末のブラウザでは3D表示（WebGL2）が使えないようです。OSやブラウザを新しくすると動くことがあります。</div>
 <script>
 // 読み込みに失敗したまま止まらないように、理由を出してやり直せるようにする
 addEventListener('error',function(e){if(document.body.dataset.view!=='load')return;var t=e.target,p=document.getElementById('load');if(t&&t!==window&&t.tagName!=='SCRIPT')return;p.textContent='うまく読み込めませんでした。';if(!document.getElementById('rl')){var b=document.createElement('button');b.id='rl';b.textContent='読み込み直す';b.onclick=function(){location.replace(location.pathname+'?t='+Date.now())};p.after(b)}},true);
-</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=25c0e5ab"></script><script src="game.js?v=defedd05"></script><script src="guard.js?v=e71fbf6c"></script>
+</script><script src="model.js?v=d94217c9"></script><script src="knives.js?v=c77371cc"></script><script src="rig.js?v=fc3a9299"></script><script src="render.js?v=25c0e5ab"></script><script src="game.js?v=4a2e6a65"></script><script src="guard.js?v=e71fbf6c"></script>
 </body></html>
